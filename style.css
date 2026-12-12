@@ -1,6 +1,5 @@
-@font-face{font-family:Kedu;src:url("fonts/KERISKEDU_R.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Kedu;src:url("fonts/KERISKEDU_B.woff2") format("woff2");font-weight:700;font-display:swap}
-:root{--ink:#2E4C70;--text:#243f5c;--muted:#526780;--line:#cbd9e5;--sky:#e5f2fa;--yellow:#ffea9c;--hand:Kedu,"Nanum Pen Script","Apple SD Gothic Neo",cursive;--sans:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+@font-face{font-family:Geurimilgi;src:url("fonts/Geurimilgi.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#2E4C70;--text:#243f5c;--muted:#526780;--line:#cbd9e5;--sky:#e5f2fa;--yellow:#ffea9c;--hand:Geurimilgi,"Nanum Pen Script","Apple SD Gothic Neo",cursive;--sans:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,ol,ul,figure,dl,dd{margin:0;padding:0}
 body{color:var(--text);background:#fff;font:1rem/1.65 var(--sans);letter-spacing:-.018em;word-break:keep-all;overflow-wrap:anywhere;display:flex;flex-direction:column;min-height:100vh}
@@ -40,18 +39,18 @@ main{flex:1}
 .rings i{width:9px;height:24px;position:relative;border-radius:8px;border:1.6px solid #253f5b;box-shadow:1px 1px 0 #56718b;background:#7094b3;transform:rotate(7deg)}
 .rings i:after{content:"";position:absolute;left:1px;top:1px;width:2px;height:15px;background:#eaf7ff;border-radius:4px}
 .rings i:nth-child(3n){transform:rotate(5deg) translateY(-1px)}
-.dateline{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;padding:10px 26px 3px 34px;height:65px;border-bottom:1.5px solid var(--ink);color:var(--ink);font:400 1.35rem/1.15 var(--hand)}
+.dateline{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;padding:10px 26px 3px 34px;height:65px;border-bottom:1.5px solid var(--ink);color:var(--ink);font:700 1.6rem/1.15 var(--hand)}
 .dateline time{transform:rotate(-.7deg)}
 .seasons{gap:3px}
-.seasons span{margin-right:10px;font-size:1.15rem}
+.seasons span{margin-right:10px;font-size:1.35rem}
 .seasons button{display:grid;place-items:center;width:40px;min-height:42px;position:relative}
 .seasons button:before{content:"";position:absolute;inset:3px 0 1px;border:1.75px solid transparent;border-radius:54% 47% 55% 45%;transform:rotate(-20deg)}
 .seasons button:hover:before{background:#456f9120}
 .seasons button[aria-pressed=true]:before{border-color:var(--ink);box-shadow:1px 1px 0 #324f796e}
 .landscape{position:relative;overflow:hidden;aspect-ratio:2400/664;border-radius:0 0 9px 5px;background:#dcecf9;--paper:#dcecf9}
 .scene{position:absolute;left:0;bottom:0;width:100%;height:auto}
-#motto{position:absolute;inset:0;display:block;top:35%;bottom:auto;transform:translateY(-50%) rotate(-1.3deg);text-align:center;font:700 clamp(2.06rem,3.88vw,3.08rem)/1.25 var(--hand);letter-spacing:-.012em;color:#213e61;isolation:isolate;text-shadow:0 0 3px var(--paper),0 0 6px var(--paper),0 0 8px var(--paper)}
-#motto:lang(en){font-size:clamp(1.6rem,2.68vw,2.17rem);line-height:1.12;letter-spacing:-.025em}
+#motto{position:absolute;inset:0;display:block;top:35%;bottom:auto;transform:translateY(-50%) rotate(-1.3deg);text-align:center;font:700 clamp(2.3rem,4.15vw,3.27rem)/1.22 var(--hand);letter-spacing:-.045em;color:#213e61;isolation:isolate;text-shadow:0 0 3px var(--paper),0 0 6px var(--paper),0 0 8px var(--paper)}
+#motto:lang(en){font-size:clamp(1.8rem,3.05vw,2.42rem);line-height:1.12;letter-spacing:-.025em}
 #motto em{position:relative;font-style:normal}
 #motto em:before,#motto em:after{position:absolute;content:"";background:#ffdc75b8;bottom:12%;left:-6%;right:-6%;height:24%;z-index:-1;transform:rotate(-1.7deg);border-radius:49% 13% 25% 7%}
 #motto em:after{transform:rotate(2deg);height:14%;left:3%;right:-10%;bottom:8%;background:#ffda65a6}
@@ -62,7 +61,7 @@ main{flex:1}
 .spread,.columns{display:grid;grid-template-columns:minmax(0,1fr) 33%;gap:6%;margin-top:54px;align-items:stretch}
 .heading,.pageTitle,.modalHead{justify-content:space-between;gap:12px}
 .heading{border-bottom:1.6px solid var(--ink);padding:0 0 10px}
-h2,.shortcuts b,.pageTitle h1{font:400 1.84rem/1.3 var(--hand);letter-spacing:-.012em;color:var(--ink);gap:12px}
+h2,.shortcuts b,.pageTitle h1{font:700 2.03rem/1.2 var(--hand);letter-spacing:-.045em;color:var(--ink);gap:12px}
 h2 .illustration,.pageTitle .illustration{width:36px;height:36px;object-fit:contain;transform:rotate(-6deg)}
 .more,.back,.insta{font-size:.93rem;gap:6px;font-weight:600;color:var(--ink);min-height:40px;width:fit-content;position:relative;isolation:isolate}
 .more svg,.back svg,.shortcuts svg,.row svg,.work svg{transition:transform .15s ease}
@@ -78,7 +77,7 @@ h2 .illustration,.pageTitle .illustration{width:36px;height:36px;object-fit:cont
 .postcard{display:flex;align-items:center;justify-content:space-between;gap:5px;position:relative;isolation:isolate;padding:18px 6% 13px 9%;background-color:#fff7da;background-image:linear-gradient(#efdd9f44 1px,transparent 1px),linear-gradient(90deg,#efdd9f44 1px,transparent 1px);background-size:19px 19px;box-shadow:2px 4px 0 #d8c8875c;transform:rotate(1.45deg);transition:transform .2s ease}
 .postcard:before,.shortcuts a:before{content:"";position:absolute;top:-12px;left:50%;width:98px;height:27px;transform:translateX(-50%) rotate(-5deg);background:#b9d9eac9;clip-path:polygon(0 0,100% 0,98% 20%,100% 32%,98% 48%,100% 64%,98% 85%,100% 100%,0 100%,2% 81%,0 62%,2% 42%,0 33%,2% 20%)}
 .postcard:hover{transform:rotate(.2deg) translateY(-3px)}
-.postcard b{display:block;font:400 clamp(1.57rem,2.5vw,2rem)/1.24 var(--hand);letter-spacing:-.012em}
+.postcard b{display:block;font:700 clamp(1.7rem,2.85vw,2.25rem)/1.1 var(--hand);letter-spacing:-.045em}
 .postcard .more{margin-top:14px;white-space:nowrap}
 .puang{width:43%;max-height:187px;object-fit:contain;transform:rotate(-3deg)}
 .shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px;margin-top:62px}
@@ -89,7 +88,7 @@ h2 .illustration,.pageTitle .illustration{width:36px;height:36px;object-fit:cont
 .shortcuts a:hover{background:#f6faff}
 .shortcuts img{width:48px;max-height:52px;object-fit:contain;transform:rotate(-7deg)}
 .shortcuts svg{margin-left:auto}
-.shortcuts b{display:block;font-size:1.53rem}
+.shortcuts b{display:block;font-size:1.65rem}
 .shortcuts small{display:block;line-height:1.5;margin-top:5px;font-size:.87rem;color:var(--muted)}
 #footer{background:var(--ink);color:#fff}
 .foot{gap:21px;padding:30px 0;font-size:.91rem}
@@ -97,7 +96,7 @@ h2 .illustration,.pageTitle .illustration{width:36px;height:36px;object-fit:cont
 .foot .insta{margin-left:auto;color:white}.foot :focus-visible{outline-color:white}
 .inner{padding:42px 0 85px;min-height:62vh}
 .pageTitle{padding-bottom:26px;border-bottom:2px solid var(--ink);align-items:flex-end}
-.pageTitle h1{font-size:2.58rem;font-weight:700;margin-top:14px}
+.pageTitle h1{font-size:2.85rem;margin-top:14px}
 .pageTitle .illustration{width:48px;height:46px}
 .pageTitle p{max-width:50%;color:var(--muted);margin-bottom:4px}
 .back{color:var(--muted);font-weight:500}
@@ -136,7 +135,7 @@ h2 .illustration,.pageTitle .illustration{width:36px;height:36px;object-fit:cont
 .aboutHero{display:flex;align-items:center;gap:6%;position:relative;padding:45px 4%;border-bottom:1px solid var(--line);background:repeating-linear-gradient(0deg,#d8e4ed7a 0 1px,transparent 1px 45px)}
 .portrait,.seal{width:17%;max-height:220px;object-fit:contain}
 .seal{margin-left:auto;width:13%;border-radius:5px;transform:rotate(3deg)}
-.aboutHero h2{font-size:2.44rem;transform:rotate(-1deg);margin-bottom:18px}
+.aboutHero h2{font-size:2.8rem;transform:rotate(-1deg);margin-bottom:18px}
 .aboutHero p{margin-bottom:7px;font-weight:550}
 .pledgeTitle{margin-top:48px;padding-bottom:16px;border-bottom:1.6px solid var(--ink)}
 .pledges li{display:flex;align-items:center;gap:26px;padding:25px 12px;border-bottom:1px solid var(--line)}
@@ -210,7 +209,7 @@ summary{cursor:pointer}
   .seasons span{display:none}
   .landscape{aspect-ratio:auto;height:clamp(205px,39vw,266px)}
   .scene{width:100%;height:auto}
-  #motto,.landscape[data-season="summer"] #motto{left:0;top:35%;font-size:clamp(1.8rem,6.4vw,2.7rem)}
+  #motto,.landscape[data-season="summer"] #motto{left:0;top:35%;font-size:clamp(1.9rem,6.4vw,2.7rem)}
   #motto:lang(en){font-size:clamp(1.45rem,5vw,2rem)}
   .spread,.columns{display:flex;flex-direction:column;gap:40px;margin-top:36px}
   .heading{padding-bottom:5px;gap:4px}
@@ -222,9 +221,8 @@ summary{cursor:pointer}
   .lined .empty{min-height:144px}
   .lined .empty strong,.lined .empty p{line-height:36px}
   .postcard{width:96%;margin:auto;justify-content:space-around;padding:17px 5% 10px;max-width:460px}
-  .postcard b{font-size:1.76rem}.postcard .more{margin-top:6px}
+  .postcard b{font-size:2rem}.postcard .more{margin-top:6px}
   .puang{max-height:151px}
-  .postcard b:lang(en){font-size:clamp(1.25rem,5.6vw,1.7rem)}
   .shortcuts{grid-template-columns:1fr;gap:28px;margin-top:45px}
   .shortcuts a{gap:17px;padding:20px}.shortcuts svg{display:block}
   .shortcuts b{font-size:1.6rem}.shortcuts small{font-size:.89rem;margin-top:2px}
@@ -233,7 +231,7 @@ summary{cursor:pointer}
   .foot p{font-size:.84rem}.foot img{width:51px}
   .inner{padding:18px 0 48px}
   .pageTitle{display:block;padding-bottom:15px}
-  .pageTitle h1{font-size:1.98rem;margin-top:12px}
+  .pageTitle h1{font-size:2.2rem;margin-top:12px}
   .pageTitle p{max-width:none;font-size:.95rem;margin-top:14px}
   .pageTitle img{max-width:36px}
   .columns{gap:16px;margin-top:7px}
@@ -261,17 +259,17 @@ summary{cursor:pointer}
   .landscape[data-season="summer"] .scene{left:-13%}
   .landscape[data-season="autumn"] .scene,.landscape[data-season="spring"] .scene{left:-20%;width:135%}
   .landscape[data-season="winter"]{background:#dcecf9}
-  .dateline{font-size:1.02rem;padding-inline:3%;gap:0}
+  .dateline{font-size:1.1rem;padding-inline:3%;gap:0}
   .seasons button{width:31px}
   .seasons svg{width:17px}
   .lined .empty img{width:62px}
-  #motto:lang(en){font-size:clamp(1.06rem,5.12vw,1.6rem)}
+  #motto:lang(en){font-size:clamp(1.25rem,5.9vw,1.75rem)}
   .lined .empty strong{font-size:.93rem}
   .lined .empty p{font-size:.855rem}
   .heading h2{font-size:1.56rem}
-  .heading h2:lang(en){font-size:1.19rem}
+  .heading h2:lang(en){font-size:1.25rem}
   .heading .more{font-size:.825rem}
-  .aboutHero h2{font-size:clamp(1.24rem, 5.8vw,1.58rem)}
+  .aboutHero h2{font-size:1.58rem}
   .portrait{width:24%}
   .foot p{width:65%}
 }
@@ -281,13 +279,13 @@ summary{cursor:pointer}
   .tools{gap:6px}.tools a{font-size:.81rem}.tools svg{width:21px}
   .tools a svg{display:none}
   .seasons button{width:30px}.seasons button:before{inset:4px 0}
-  .dateline{font-size:.96rem}
+  .dateline{font-size:1rem}
   .lined .empty img{width:47px}
   .lined .empty strong,.lined .empty p{font-size:.85rem;line-height:36px}
   .empty{gap:12px}
   .empty strong{font-size:.92rem}
   .heading h2{font-size:1.47rem;gap:5px}
-  .heading h2:lang(en){font-size:1.14rem;gap:4px}
+  .heading h2:lang(en){font-size:1.22rem;gap:4px}
   .heading img{width:23px}
   .heading .more{font-size:.76rem}
   .filters{font-size:.85rem}
@@ -297,11 +295,11 @@ summary{cursor:pointer}
   .lined .empty img{width:36px}
   .lined .empty{gap:8px}
   .lined .empty strong,.lined .empty p{font-size:.81rem}
-  .heading h2{font-size:1.21rem}
-  .heading h2:lang(en){font-size:1.03rem}
+  .heading h2{font-size:1.28rem}
+  .heading h2:lang(en){font-size:1.15rem}
   .seasons button{width:27px}
-  .dateline time{font-size:.875rem}
-  #motto:lang(en){font-size:1.08rem}
+  .dateline time{font-size:.93rem}
+  #motto:lang(en){font-size:1.3rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
