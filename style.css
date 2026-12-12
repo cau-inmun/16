@@ -1,5 +1,5 @@
-@font-face{font-family:Gaegu;src:url("fonts/Gaegu-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
-:root{--ink:#2E4C70;--text:#243f5c;--muted:#526780;--line:#cbd9e5;--sky:#e5f2fa;--yellow:#ffea9c;--hand:Gaegu,"Nanum Pen Script","Apple SD Gothic Neo",cursive;--sans:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+@font-face{font-family:Geurimilgi;src:url("fonts/Geurimilgi.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#2E4C70;--text:#243f5c;--muted:#526780;--line:#cbd9e5;--sky:#e5f2fa;--yellow:#ffea9c;--hand:Geurimilgi,"Nanum Pen Script","Apple SD Gothic Neo",cursive;--sans:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,ol,ul,figure,dl,dd{margin:0;padding:0}
 body{color:var(--text);background:#fff;font:1rem/1.65 var(--sans);letter-spacing:-.018em;word-break:keep-all;overflow-wrap:anywhere;display:flex;flex-direction:column;min-height:100vh}
@@ -47,21 +47,21 @@ main{flex:1}
 .seasons button:before{content:"";position:absolute;inset:3px 0 1px;border:1.75px solid transparent;border-radius:54% 47% 55% 45%;transform:rotate(-20deg)}
 .seasons button:hover:before{background:#456f9120}
 .seasons button[aria-pressed=true]:before{border-color:var(--ink);box-shadow:1px 1px 0 #324f796e}
-.landscape{position:relative;overflow:hidden;aspect-ratio:2400/664;border-radius:0 0 9px 5px;background:#deedf9}
+.landscape{position:relative;overflow:hidden;aspect-ratio:2400/664;border-radius:0 0 9px 5px;background:#dcecf9;--paper:#dcecf9}
 .scene{position:absolute;left:0;bottom:0;width:100%;height:auto}
-#motto{position:absolute;inset:0;display:block;top:35%;bottom:auto;transform:translateY(-50%) rotate(-1.3deg);text-align:center;font:700 clamp(2.3rem,4.45vw,3.55rem)/1.08 var(--hand);letter-spacing:-.045em;color:#213e61;isolation:isolate}
-#motto:lang(en){font-size:clamp(1.8rem,3.15vw,2.58rem);line-height:1.15;letter-spacing:-.025em}
+#motto{position:absolute;inset:0;display:block;top:35%;bottom:auto;transform:translateY(-50%) rotate(-1.3deg);text-align:center;font:700 clamp(2.3rem,4.15vw,3.27rem)/1.22 var(--hand);letter-spacing:-.045em;color:#213e61;isolation:isolate;text-shadow:0 0 3px var(--paper),0 0 6px var(--paper),0 0 8px var(--paper)}
+#motto:lang(en){font-size:clamp(1.8rem,3.05vw,2.42rem);line-height:1.12;letter-spacing:-.025em}
 #motto em{position:relative;font-style:normal}
 #motto em:before,#motto em:after{position:absolute;content:"";background:#ffdc75b8;bottom:12%;left:-6%;right:-6%;height:24%;z-index:-1;transform:rotate(-1.7deg);border-radius:49% 13% 25% 7%}
 #motto em:after{transform:rotate(2deg);height:14%;left:3%;right:-10%;bottom:8%;background:#ffda65a6}
-.landscape[data-season="summer"] #motto{left:22%}
-.landscape[data-season="spring"]{background:#fef9ef}
-.landscape[data-season="autumn"]{background:#fdf4e2}
-.landscape[data-season="summer"]{background:#add2ea}
+.landscape[data-season="summer"] #motto{left:18%;top:30%}
+.landscape[data-season="spring"]{background:#fef9ef;--paper:#fef9ef}
+.landscape[data-season="autumn"]{background:#fdf4e2;--paper:#fdf4e2}
+.landscape[data-season="summer"]{background:#add2ea;--paper:#add2ea}
 .spread,.columns{display:grid;grid-template-columns:minmax(0,1fr) 33%;gap:6%;margin-top:54px;align-items:stretch}
 .heading,.pageTitle,.modalHead{justify-content:space-between;gap:12px}
 .heading{border-bottom:1.6px solid var(--ink);padding:0 0 10px}
-h2,.shortcuts b,.pageTitle h1{font:700 2.13rem/1.2 var(--hand);letter-spacing:-.045em;color:var(--ink);gap:12px}
+h2,.shortcuts b,.pageTitle h1{font:700 2.03rem/1.2 var(--hand);letter-spacing:-.045em;color:var(--ink);gap:12px}
 h2 .illustration,.pageTitle .illustration{width:36px;height:36px;object-fit:contain;transform:rotate(-6deg)}
 .more,.back,.insta{font-size:.93rem;gap:6px;font-weight:600;color:var(--ink);min-height:40px;width:fit-content;position:relative;isolation:isolate}
 .more svg,.back svg,.shortcuts svg,.row svg,.work svg{transition:transform .15s ease}
@@ -209,7 +209,7 @@ summary{cursor:pointer}
   .seasons span{display:none}
   .landscape{aspect-ratio:auto;height:clamp(205px,39vw,266px)}
   .scene{width:100%;height:auto}
-  #motto,.landscape[data-season="summer"] #motto{left:0;top:35%;font-size:clamp(2rem,6.5vw,2.7rem)}
+  #motto,.landscape[data-season="summer"] #motto{left:0;top:35%;font-size:clamp(1.9rem,6.4vw,2.7rem)}
   #motto:lang(en){font-size:clamp(1.45rem,5vw,2rem)}
   .spread,.columns{display:flex;flex-direction:column;gap:40px;margin-top:36px}
   .heading{padding-bottom:5px;gap:4px}
@@ -263,10 +263,11 @@ summary{cursor:pointer}
   .seasons button{width:31px}
   .seasons svg{width:17px}
   .lined .empty img{width:62px}
+  #motto:lang(en){font-size:clamp(1.25rem,5.9vw,1.75rem)}
   .lined .empty strong{font-size:.93rem}
   .lined .empty p{font-size:.855rem}
   .heading h2{font-size:1.56rem}
-  .heading h2:lang(en){font-size:1.31rem}
+  .heading h2:lang(en){font-size:1.25rem}
   .heading .more{font-size:.825rem}
   .aboutHero h2{font-size:1.58rem}
   .portrait{width:24%}
@@ -277,17 +278,28 @@ summary{cursor:pointer}
   .brand img{width:51px}
   .tools{gap:6px}.tools a{font-size:.81rem}.tools svg{width:21px}
   .tools a svg{display:none}
-  .seasons button{width:27px}.seasons button:before{inset:5px 0}
+  .seasons button{width:30px}.seasons button:before{inset:4px 0}
   .dateline{font-size:1rem}
   .lined .empty img{width:47px}
-  .lined .empty strong,.lined .empty p{font-size:.82rem;line-height:1.65}
+  .lined .empty strong,.lined .empty p{font-size:.85rem;line-height:36px}
   .empty{gap:12px}
   .empty strong{font-size:.92rem}
-  .heading h2,.heading h2:lang(en){font-size:1.2rem;gap:4px}
+  .heading h2{font-size:1.47rem;gap:5px}
+  .heading h2:lang(en){font-size:1.22rem;gap:4px}
   .heading img{width:23px}
   .heading .more{font-size:.76rem}
   .filters{font-size:.85rem}
   .catalog select{font-size:.77rem;padding:1px}
+}
+@media(max-width:359px){
+  .lined .empty img{width:36px}
+  .lined .empty{gap:8px}
+  .lined .empty strong,.lined .empty p{font-size:.81rem}
+  .heading h2{font-size:1.28rem}
+  .heading h2:lang(en){font-size:1.15rem}
+  .seasons button{width:27px}
+  .dateline time{font-size:.93rem}
+  #motto:lang(en){font-size:1.3rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 

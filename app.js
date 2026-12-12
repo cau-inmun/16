@@ -93,7 +93,7 @@ const drawings=[
 ];
 function cover(){
   const d=new Date(day+'T00:00:00+09:00');
-  const date=d.toLocaleDateString(t('ko-KR','en-US'),{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  const date=d.toLocaleDateString(t('ko-KR','en-US'),{timeZone:'Asia/Seoul',year:'numeric',month:t('long','short'),day:'numeric',weekday:t('long','short')});
   return `<section class="diary" aria-labelledby="motto">
     <div class="rings" aria-hidden="true">${'<i></i>'.repeat(16)}</div>
     <div class="dateline">
@@ -105,7 +105,7 @@ function cover(){
     </div>
     <div class="landscape">
       <img class="scene" alt="" src="${asset(seasons[season]+'.webp')}" fetchpriority="high">
-      <h1 id="motto">${t('인문을 잇는 선율,<br>일상을 바꾸는 <em>운율</em>','A melody that brings us together.<br>A rhythm for <em>every day.</em>')}</h1>
+      <h1 id="motto">${t('인문을 잇는 선율,<br>일상을 바꾸는 <em>운율</em>','Humanities in harmony.<br>A new rhythm for <em>each day.</em>')}</h1>
     </div>
   </section>`;
 }
@@ -227,7 +227,7 @@ function about(){
   main.innerHTML=`<div class="wrap inner about">${head(7,label(page))}
   <div class="aboutHero">
     ${img('humanities','portrait')}
-    <div><h2>${t('인문을 잇는 선율,<br>일상을 바꾸는 운율','A melody that brings us together.<br>A rhythm for every day.')}</h2>
+    <div><h2>${t('인문을 잇는 선율,<br>일상을 바꾸는 운율','Humanities in harmony.<br>A new rhythm for each day.')}</h2>
     <p>${t('중앙대학교 제16대 인문대학 학생회 운율입니다.','We are Unyul, the 16th Student Council of the College of Humanities at Chung-Ang University.')}</p>
     ${insta()}</div>
     ${img('seal','seal',t('중앙대학교 인문대학 문양','College of Humanities emblem'))}
