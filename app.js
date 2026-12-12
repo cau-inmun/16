@@ -63,7 +63,7 @@ function chrome() {
   q('.skip').textContent=t('본문 바로가기','Skip to content');
   q('#header').innerHTML=`<div class="wrap top">
     <a class="brand" href="${hash('home')}" aria-label="${title()} · ${label('home')}">
-      ${img('logo')}<span>${t('중앙대학교','Chung-Ang University')}<b>${t('제16대 인문대학 학생회','16th Humanities Council')}</b></span>
+      ${img('logo-diary')}<span>${t('중앙대학교','Chung-Ang University')}<b>${t('제16대 인문대학 학생회','16th Humanities Council')}</b></span>
     </a>
     <nav id="menu" aria-label="${t('주 메뉴','Main menu')}">${sections.map(s=>`<a href="${hash(s)}"${s===page?' aria-current="page"':''}>${label(s)}</a>`).join('')}</nav>
     <div class="tools">
@@ -71,7 +71,7 @@ function chrome() {
       <button id="toggle" aria-controls="menu" aria-expanded="false" aria-label="${t('메뉴','Menu')}">${svg('<path d="M3 6h18M3 12h18M3 18h18"/>',25)}</button>
     </div>
   </div>`;
-  q('#footer').innerHTML=`<div class="wrap foot"><a href="${hash('home')}" aria-label="${label('home')}">${img('logo-white')}</a>
+  q('#footer').innerHTML=`<div class="wrap foot"><a href="${hash('home')}" aria-label="${label('home')}">${img('logo-diary')}</a>
     <p>${t('중앙대학교 제16대 인문대학 학생회 운율','Unyul · 16th Student Council<br>College of Humanities, Chung-Ang University')}</p>
     ${insta()}
   </div>`;

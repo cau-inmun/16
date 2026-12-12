@@ -22,6 +22,7 @@ main{flex:1}
 .top,.brand,nav,.tools,.tools a,.insta,.more,.button,.foot,.heading,h2,.back,.pageTitle,.pageTitle h1,.filters,.row,.work,.search,.modalHead,.seasons{display:flex;align-items:center}
 .top{height:87px;justify-content:space-between;gap:20px}
 .brand{gap:15px;color:var(--ink);flex-shrink:0}
+.brand img,.foot img{aspect-ratio:400/213;object-fit:contain}
 .brand img{width:81px}
 .brand span{font-size:.79rem;line-height:1.4;font-weight:500}
 .brand b{display:block;font-weight:700;font-size:.97rem}
@@ -90,6 +91,7 @@ h2 .illustration,.pageTitle .illustration{width:36px;height:36px;object-fit:cont
 .shortcuts small{display:block;line-height:1.5;margin-top:5px;font-size:.87rem;color:var(--muted)}
 #footer{background:var(--ink);color:#fff}
 .foot{gap:21px;padding:30px 0;font-size:.91rem}
+.foot>a:first-child{background:#fff;padding:5px 8px 6px;border-radius:6px}
 .foot img{width:67px}
 .foot .insta{margin-left:auto;color:white}.foot :focus-visible{outline-color:white}
 .inner{padding:42px 0 85px;min-height:62vh}
