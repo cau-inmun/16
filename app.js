@@ -92,12 +92,10 @@ const drawings=[
  '<path stroke="#397197" d="M12 1v22M8.7 3.2 12 6.5l3.3-3.3M8.7 20.8l3.3-3.3 3.3 3.3M2.5 6.5l19 11M2.5 17.5l19-11M3 10l4-1-1-4M21 14l-4 1 1 4M3 14l4 1-1 4M21 10l-4-1 1-4"/>'
 ];
 function cover(){
-  const d=new Date(day+'T00:00:00+09:00');
-  const date=d.toLocaleDateString(t('ko-KR','en-US'),{timeZone:'Asia/Seoul',year:'numeric',month:t('long','short'),day:'numeric',weekday:t('long','short')});
   return `<section class="diary" aria-labelledby="motto">
     <div class="rings" aria-hidden="true">${'<i></i>'.repeat(16)}</div>
     <div class="dateline">
-      <time datetime="${day}">${date}</time>
+      <h1 id="motto">${t('인문을 잇는 선율,<br>일상을 바꾸는 <em>운율</em>','Humanities in harmony.<br>A new rhythm for <em>each day.</em>')}</h1>
       <div class="seasons" role="group" aria-label="${t('계절 그림 선택','Choose an illustration')}">
         <span id="seasonText" aria-live="polite"></span>
         ${seasons.map((s,i)=>`<button data-season="${i}" title="${t(...seasonsText[i])}" aria-label="${t(...seasonsText[i])}">${svg(drawings[i],22)}</button>`).join('')}
@@ -105,7 +103,6 @@ function cover(){
     </div>
     <div class="landscape">
       <img class="scene" alt="" src="${asset(seasons[season]+'.webp')}" fetchpriority="high">
-      <h1 id="motto">${t('인문을 잇는 선율,<br>일상을 바꾸는 <em>운율</em>','Humanities in harmony.<br>A new rhythm for <em>each day.</em>')}</h1>
     </div>
   </section>`;
 }

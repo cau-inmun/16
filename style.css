@@ -39,25 +39,23 @@ main{flex:1}
 .rings i{width:9px;height:24px;position:relative;border-radius:8px;border:1.6px solid #253f5b;box-shadow:1px 1px 0 #56718b;background:#7094b3;transform:rotate(7deg)}
 .rings i:after{content:"";position:absolute;left:1px;top:1px;width:2px;height:15px;background:#eaf7ff;border-radius:4px}
 .rings i:nth-child(3n){transform:rotate(5deg) translateY(-1px)}
-.dateline{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;padding:10px 26px 3px 34px;height:65px;border-bottom:1.5px solid var(--ink);color:var(--ink);font:700 1.6rem/1.15 var(--hand)}
-.dateline time{transform:rotate(-.7deg)}
-.seasons{gap:3px}
+.dateline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;padding:19px 26px 12px 34px;border-bottom:1.5px solid var(--ink);color:var(--ink);font:700 1.6rem/1.15 var(--hand)}
+#motto{font:inherit;line-height:1.18;letter-spacing:-.03em;transform:rotate(-.7deg);isolation:isolate}
+#motto:lang(en){font-size:.89em;letter-spacing:-.015em}
+.seasons{gap:3px;margin-left:auto}
 .seasons span{margin-right:10px;font-size:1.35rem}
 .seasons button{display:grid;place-items:center;width:40px;min-height:42px;position:relative}
 .seasons button:before{content:"";position:absolute;inset:3px 0 1px;border:1.75px solid transparent;border-radius:54% 47% 55% 45%;transform:rotate(-20deg)}
 .seasons button:hover:before{background:#456f9120}
 .seasons button[aria-pressed=true]:before{border-color:var(--ink);box-shadow:1px 1px 0 #324f796e}
-.landscape{position:relative;overflow:hidden;aspect-ratio:2400/664;border-radius:0 0 9px 5px;background:#dcecf9;--paper:#dcecf9}
+.landscape{position:relative;overflow:hidden;aspect-ratio:2400/664;border-radius:0 0 9px 5px;background:#dcecf9}
 .scene{position:absolute;left:0;bottom:0;width:100%;height:auto}
-#motto{position:absolute;inset:0;display:block;top:35%;bottom:auto;transform:translateY(-50%) rotate(-1.3deg);text-align:center;font:700 clamp(2.3rem,4.15vw,3.27rem)/1.22 var(--hand);letter-spacing:-.045em;color:#213e61;isolation:isolate;text-shadow:0 0 3px var(--paper),0 0 6px var(--paper),0 0 8px var(--paper)}
-#motto:lang(en){font-size:clamp(1.8rem,3.05vw,2.42rem);line-height:1.12;letter-spacing:-.025em}
 #motto em{position:relative;font-style:normal}
 #motto em:before,#motto em:after{position:absolute;content:"";background:#ffdc75b8;bottom:12%;left:-6%;right:-6%;height:24%;z-index:-1;transform:rotate(-1.7deg);border-radius:49% 13% 25% 7%}
 #motto em:after{transform:rotate(2deg);height:14%;left:3%;right:-10%;bottom:8%;background:#ffda65a6}
-.landscape[data-season="summer"] #motto{left:18%;top:30%}
-.landscape[data-season="spring"]{background:#fef9ef;--paper:#fef9ef}
-.landscape[data-season="autumn"]{background:#fdf4e2;--paper:#fdf4e2}
-.landscape[data-season="summer"]{background:#add2ea;--paper:#add2ea}
+.landscape[data-season="spring"]{background:#fef9ef}
+.landscape[data-season="autumn"]{background:#fdf4e2}
+.landscape[data-season="summer"]{background:#add2ea}
 .spread,.columns{display:grid;grid-template-columns:minmax(0,1fr) 33%;gap:6%;margin-top:54px;align-items:stretch}
 .heading,.pageTitle,.modalHead{justify-content:space-between;gap:12px}
 .heading{border-bottom:1.6px solid var(--ink);padding:0 0 10px}
@@ -201,7 +199,7 @@ summary{cursor:pointer}
   .rings i{width:7px;height:19px;border-width:1.3px}
   .rings i:after{height:11px;width:1.4px}
   .rings{top:-10px;left:5%;right:5%}
-  .dateline{height:53px;padding:8px 3% 2px 5%;font-size:1.3rem}
+  .dateline{padding:16px 3% 10px 5%;gap:8px;font-size:1.38rem}
   .seasons{gap:1px}
   .seasons button{width:33px;height:38px;min-height:38px}
   .seasons button:before{inset:3px 0}
@@ -209,8 +207,6 @@ summary{cursor:pointer}
   .seasons span{display:none}
   .landscape{aspect-ratio:auto;height:clamp(205px,39vw,266px)}
   .scene{width:100%;height:auto}
-  #motto,.landscape[data-season="summer"] #motto{left:0;top:35%;font-size:clamp(1.9rem,6.4vw,2.7rem)}
-  #motto:lang(en){font-size:clamp(1.45rem,5vw,2rem)}
   .spread,.columns{display:flex;flex-direction:column;gap:40px;margin-top:36px}
   .heading{padding-bottom:5px;gap:4px}
   .heading h2{font-size:1.75rem;gap:8px}
@@ -259,11 +255,10 @@ summary{cursor:pointer}
   .landscape[data-season="summer"] .scene{left:-13%}
   .landscape[data-season="autumn"] .scene,.landscape[data-season="spring"] .scene{left:-20%;width:135%}
   .landscape[data-season="winter"]{background:#dcecf9}
-  .dateline{font-size:1.1rem;padding-inline:3%;gap:0}
+  .dateline{font-size:clamp(1.1rem,5.35vw,1.38rem);padding-inline:4% 3%;gap:6px}
   .seasons button{width:31px}
   .seasons svg{width:17px}
   .lined .empty img{width:62px}
-  #motto:lang(en){font-size:clamp(1.25rem,5.9vw,1.75rem)}
   .lined .empty strong{font-size:.93rem}
   .lined .empty p{font-size:.855rem}
   .heading h2{font-size:1.56rem}
@@ -273,13 +268,18 @@ summary{cursor:pointer}
   .portrait{width:24%}
   .foot p{width:65%}
 }
+@media(max-width:454px){
+  .seasons:lang(en){display:grid;grid-template-columns:repeat(2,1fr);gap:0 3px}
+  .seasons:lang(en) button{width:33px;height:33px;min-height:33px}
+  .seasons:lang(en) button:before{inset:1px}
+  .dateline:lang(en){padding-block:12px 6px}
+}
 @media(max-width:389px){
   .brand span,.brand b,:lang(en) .brand b{font-size:.75rem}
   .brand img{width:51px}
   .tools{gap:6px}.tools a{font-size:.81rem}.tools svg{width:21px}
   .tools a svg{display:none}
   .seasons button{width:30px}.seasons button:before{inset:4px 0}
-  .dateline{font-size:1rem}
   .lined .empty img{width:47px}
   .lined .empty strong,.lined .empty p{font-size:.85rem;line-height:36px}
   .empty{gap:12px}
@@ -298,8 +298,6 @@ summary{cursor:pointer}
   .heading h2{font-size:1.28rem}
   .heading h2:lang(en){font-size:1.15rem}
   .seasons button{width:27px}
-  .dateline time{font-size:.93rem}
-  #motto:lang(en){font-size:1.3rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
