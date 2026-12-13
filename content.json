@@ -1,0 +1,78 @@
+{
+  "instagram": "https://www.instagram.com/cau_inmun/",
+  "exhibitionForm": "",
+  "motto": {
+    "ko": "인문을 잇는 선율,\n일상을 바꾸는 운율",
+    "en": "Humanities in harmony.\nA new rhythm for each day."
+  },
+  "greeting": {
+    "ko": "반갑습니다!\n운율입니다.",
+    "en": "Hello!\nWe’re Unyul."
+  },
+  "intro": {
+    "ko": "중앙대학교 제16대 인문대학 학생회 운율입니다.",
+    "en": "We are Unyul, the 16th Student Council of the College of Humanities at Chung-Ang University."
+  },
+  "deadlinesTitle": {
+    "ko": "마감이 가까운 사업",
+    "en": "Upcoming deadlines"
+  },
+  "storiesText": {
+    "ko": "지난 사업을 사진과 글로 만나 보세요.",
+    "en": "Revisit past events in photos and words."
+  },
+  "awardsText": {
+    "ko": "역대 공모전과 대회 수상작을 모읍니다.",
+    "en": "Explore works from past competitions."
+  },
+  "galleryText": {
+    "ko": "인문대학 학우들의 창작물을 소개합니다.",
+    "en": "Discover work by Humanities students."
+  },
+  "pledges": [
+    {
+      "title": {
+        "ko": "인문대학 내 연결 확장",
+        "en": "Connecting the college"
+      },
+      "body": {
+        "ko": "전공의 특성을 살린 전시와 토론, 발표 프로그램을 마련하고 소모임 성과 발표회를 엽니다.",
+        "en": "Exhibitions, discussions and presentations will bring different disciplines together. Student groups will also have a chance to share their work."
+      }
+    },
+    {
+      "title": {
+        "ko": "학생 창작물 아카이브 구축",
+        "en": "A student archive"
+      },
+      "body": {
+        "ko": "역대 문학공모전 수상작을 모아 보관하고 재학생의 작품을 전시합니다.",
+        "en": "We will collect past literary competition winners and exhibit original work by current students."
+      }
+    },
+    {
+      "title": {
+        "ko": "인문대학 웹사이트 구축",
+        "en": "A website for the college"
+      },
+      "body": {
+        "ko": "학생회 사업과 공지를 한곳에 모아 학우들이 필요한 정보를 쉽게 찾을 수 있도록 합니다.",
+        "en": "We will bring council projects and notices together so students can find the information they need."
+      }
+    },
+    {
+      "title": {
+        "ko": "인문학 골든벨 개최",
+        "en": "Humanities Golden Bell"
+      },
+      "body": {
+        "ko": "인문대학 학우들이 함께 참여하는 퀴즈 대회를 엽니다.",
+        "en": "We will host a college-wide quiz for Humanities students."
+      }
+    }
+  ],
+  "events": [],
+  "stories": [],
+  "awards": [],
+  "gallery": []
+}

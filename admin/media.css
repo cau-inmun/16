@@ -1,0 +1,168 @@
+.media-editor {
+  min-width: 0;
+  color: var(--ink, #2e4c70);
+  font-family: var(--sans, system-ui, sans-serif);
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.media-editor *, .media-editor *::before, .media-editor *::after { box-sizing: border-box; }
+.media-editor :is(p, h4, label, fieldset) { margin: 0; }
+.media-editor .media-note { font-size: .9375rem; }
+.media-editor :is(.media-hint, .media-bar, .media-summary) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+}
+.media-editor :is(.media-hint, .media-bar) { flex-wrap: wrap; }
+.media-editor .media-hint {
+  margin-block: 6px 12px;
+  font-size: .875rem;
+  color: var(--muted, #536780);
+}
+.media-editor .media-size { font-variant-numeric: tabular-nums; }
+.media-editor :is(.media-status, .media-error):not(:empty) {
+  margin-block: 8px 12px;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid currentColor;
+  font-size: .9375rem;
+  font-weight: 550;
+}
+.media-editor .media-error { color: var(--error, #9f3228); }
+.media-editor .media-section { border-top: 1px solid var(--line, #d5e0eb); padding-block: 10px; }
+.media-editor .media-title { font-size: 1rem; line-height: 1.4; font-weight: 650; }
+.media-editor .media-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line, #d5e0eb);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink, #2e4c70);
+  cursor: pointer;
+  font-size: .9375rem;
+  font-weight: 600;
+  overflow: hidden;
+}
+.media-editor input.media-file {
+  position: absolute;
+  inset: 0;
+  display: block;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.media-editor .media-file::file-selector-button { cursor: pointer; }
+.media-editor[aria-busy="true"] .media-picker { opacity: .65; }
+.media-editor .media-record {
+  min-width: 0;
+  width: 100%;
+  padding: 12px 0 16px;
+  border: 0;
+}
+.media-editor .media-record + .media-record { border-top: 1px dashed var(--line, #d5e0eb); }
+.media-editor .media-thumb {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  background: #f1f5f8;
+}
+.media-editor .media-name {
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  font-size: .9375rem;
+  text-underline-offset: .2em;
+}
+.media-editor a.media-name { text-decoration: underline; }
+.media-editor button.media-remove {
+  flex: none;
+  margin: 0;
+  min-width: 44px;
+  min-height: 44px;
+  width: auto;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--error, #9f3228);
+  cursor: pointer;
+  font: inherit;
+  font-size: .9375rem;
+}
+.media-editor .media-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+  gap: 12px 16px;
+  margin-top: 12px;
+}
+.media-editor .media-field {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  color: inherit;
+  font-weight: 550;
+  font-size: .9375rem;
+}
+.media-editor textarea.media-text {
+  margin: 0;
+  padding: 9px 12px;
+  min-height: 44px;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #8b9eb1;
+  border-radius: 5px;
+  background: #fff;
+  resize: vertical;
+  color: inherit;
+  font: inherit;
+  line-height: 1.45;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.media-editor .media-fine { margin-top: 6px; color: var(--muted, #536780); font-size: .875rem; }
+.media-editor .media-download {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: .9375rem;
+  cursor: pointer;
+}
+.media-editor input.media-checkbox {
+  flex: none;
+  appearance: auto;
+  margin: 0;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  accent-color: var(--ink, #2e4c70);
+}
+.media-editor :is(button, a, input, textarea):focus-visible, .media-editor .media-picker:focus-within {
+  outline: 2px solid var(--ink, #2e4c70);
+  outline-offset: 3px;
+}
+.media-editor textarea.media-text:user-invalid { border-color: var(--error, #9f3228); }
+.media-editor .media-sr {
+  position: absolute;
+  margin: -1px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .media-editor .media-picker:hover { border-color: var(--ink, #2e4c70); background: #edf4fa; }
+  .media-editor .media-remove:hover { text-decoration: underline; text-underline-offset: .2em; }
+}

@@ -1,14 +1,32 @@
-(() => {
+(async () => {
 'use strict';
-const data = window.UNYUL;
 const q = s => document.querySelector(s);
 const main = q('#main'), dialog = q('#detail');
-let lang = 'ko', page = 'home', day = '', season, clearReader;
+let lang = location.hash.startsWith('#en/') ? 'en' : 'ko', page = 'home', day = '', season, clearReader;
 let now = Date.now();
 const t = (ko,en) => lang === 'en' ? en : ko;
+let data = window.UNYUL;
+if (!data) {
+  document.documentElement.lang=lang;
+  main.innerHTML=`<p class="wrap inner" role="status">${t('학생회 소식을 불러오는 중입니다.','Loading council news…')}</p>`;
+  try {
+    const response=await fetch('content.json',{cache:'no-store'});
+    if (!response.ok) throw new Error();
+    data=await response.json();
+    if (!['events','stories','awards','gallery','pledges'].every(k=>Array.isArray(data[k]) && data[k].every(x=>x && typeof x==='object')) ||
+        !['motto','greeting','intro','deadlinesTitle','storiesText','awardsText','galleryText'].every(k=>typeof data[k]?.ko==='string')) throw new Error();
+  } catch {
+    main.innerHTML=`<div class="wrap inner"><h1 role="alert">${t('학생회 소식을 불러오지 못했습니다.','Unable to load council news.')}</h1>
+      <button class="button" id="retry">${t('다시 시도','Try again')}</button></div>`;
+    q('#retry').onclick=()=>location.reload();
+    main.focus();
+    return;
+  }
+}
 const value = a => String((a && typeof a === 'object' ? a[lang] || a.ko || a.en : a) || '');
 const escape = a => String(a ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const txt = a => escape(value(a));
+const lines = a => txt(a).replace(/\r?\n/g,'<br>');
 const normalize = a => value(a).normalize('NFC').toLowerCase().replace(/\s/g,'');
 const safe = path => {
   if (typeof path !== 'string' || !path.trim()) return '';
@@ -32,7 +50,14 @@ const sections = Object.keys(names).slice(1);
 const label = p => t(...names[p]);
 const title = () => t('중앙대학교 제16대 인문대학 학생회 운율','Unyul · 16th Student Council, College of Humanities, Chung-Ang University');
 const hash = (p,language=lang) => '#' + (language==='en'?'en/':'') + p;
-const insta = (text='@cau_inmun') => `<a class="insta" href="${safe(data.instagram)}" rel="noopener noreferrer" target="_blank">${camera} ${text} ${external}<span class="sr">${t('새 창','New tab')}</span></a>`;
+function insta(text) {
+  let url;
+  try { url=new URL(data.instagram); } catch { return ''; }
+  if (url.protocol!=='https:' || !/^(www\.|m\.)?instagram\.com$/i.test(url.hostname) || url.username || url.password) return '';
+  const handle=url.pathname.match(/^\/(?:_u\/)?@?([a-z0-9_.]{1,30})\/?$/i)?.[1];
+  const caption=text || (handle ? '@'+handle : t('학생회 인스타그램','Council Instagram'));
+  return `<a class="insta" href="${escape(url.href)}" rel="noopener noreferrer" target="_blank">${camera} ${escape(caption)} ${external}<span class="sr">${t('새 창','New tab')}</span></a>`;
+}
 const openLink = (url,text,cls='button') => safe(url) ? `<a class="${cls}" href="${safe(url)}" target="_blank" rel="noopener noreferrer">${text}${external}<span class="sr">${t('새 창','New tab')}</span></a>` : '';
 const dateKST = ms => new Date(ms+32400000).toISOString().slice(0,10);
 function timeKST(s,end=false) {
@@ -73,7 +98,7 @@ function chrome() {
   </div>`;
   q('#footer').innerHTML=`<div class="wrap foot"><a href="${hash('home')}" aria-label="${label('home')}">${img('logo-diary')}</a>
     <p>${t('중앙대학교 제16대 인문대학 학생회 운율','Unyul · 16th Student Council<br>College of Humanities, Chung-Ang University')}</p>
-    ${insta()}
+    <div class="footLinks">${insta()}<a class="adminLink" href="./admin/">${t('관리자','Admin')}</a></div>
   </div>`;
   q('#toggle').onclick=()=>toggleMenu(q('#toggle').getAttribute('aria-expanded')!=='true');
 }
@@ -95,7 +120,7 @@ function cover(){
   return `<section class="diary" aria-labelledby="motto">
     <div class="rings" aria-hidden="true">${'<i></i>'.repeat(16)}</div>
     <div class="dateline">
-      <h1 id="motto">${t('인문을 잇는 선율,<br>일상을 바꾸는 <em>운율</em>','Humanities in harmony.<br>A new rhythm for <em>each day.</em>')}</h1>
+      <h1 id="motto">${lines(data.motto).replace(/(운율|each day\.)$/, '<em>$1</em>')}</h1>
       <div class="seasons" role="group" aria-label="${t('계절 그림 선택','Choose an illustration')}">
         <span id="seasonText" aria-live="polite"></span>
         ${seasons.map((s,i)=>`<button data-season="${i}" title="${t(...seasonsText[i])}" aria-label="${t(...seasonsText[i])}">${svg(drawings[i],22)}</button>`).join('')}
@@ -131,18 +156,18 @@ function home() {
   main.innerHTML=`<div class="wrap home">${cover()}
   <div class="spread">
     <section class="deadlines"><div class="heading">
-      <h2>${icon(20)}${t('마감이 가까운 사업','Upcoming deadlines')}</h2>
+      <h2>${icon(20)}${txt(data.deadlinesTitle)}</h2>
       <a class="more" href="${hash('events')}">${t('전체 일정','Schedule')} ${arrow}</a></div>
       <div class="lined">${soon.length?`<ul>${soon.map(e=>eventRow(e,true)).join('')}</ul>`:empty(35,t('지금은 마감이 가까운 사업이 없습니다.','No upcoming deadlines.'),t('새 일정은 이곳에서 안내해 드립니다.','New dates will appear here.'))}</div>
     </section>
     <a class="postcard" href="${hash('about')}">
-      <span><b>${t('반갑습니다!<br>운율입니다.','Hello!<br>We’re Unyul.')}</b>
+      <span><b>${lines(data.greeting)}</b>
       <span class="more">${t('학생회 공약 보기','Our pledges')} ${arrow}</span></span>
       ${img('humanities','puang')}
     </a>
   </div>
   <nav class="shortcuts" aria-label="${t('기록과 작품','Stories and works')}">
-  ${[['stories',27,'지난 사업을 사진과 글로 만나 보세요.','Revisit past events in photos and words.'],['awards',15,'역대 공모전과 대회 수상작을 모읍니다.','Explore works from past competitions.'],['gallery',72,'인문대학 학우들의 창작물을 소개합니다.','Discover work by Humanities students.']].map(([k,i,ko,en])=>`<a href="${hash(k)}">${icon(i)}<span><b>${label(k)}</b><small>${t(ko,en)}</small></span>${arrow}</a>`).join('')}
+  ${[['stories',27],['awards',15],['gallery',72]].map(([k,i])=>`<a href="${hash(k)}">${icon(i)}<span><b>${label(k)}</b><small>${lines(data[k+'Text'])}</small></span>${arrow}</a>`).join('')}
   </nav></div>`;
   setSeason(season);
 }
@@ -214,23 +239,17 @@ function library(){
   form.onreset=()=>setTimeout(filter,0);
   filter();
 }
-const pledges=[
-  [7,'인문대학 내 연결 확장','전공의 특성을 살린 전시와 토론, 발표 프로그램을 마련하고 소모임 성과 발표회를 엽니다.','Connecting the college','Exhibitions, discussions and presentations will bring different disciplines together. Student groups will also have a chance to share their work.','stories'],
-  [36,'학생 창작물 아카이브 구축','역대 문학공모전 수상작을 모아 보관하고 재학생의 작품을 전시합니다.','A student archive','We will collect past literary competition winners and exhibit original work by current students.','awards'],
-  [3,'인문대학 웹사이트 구축','학생회 사업과 공지를 한곳에 모아 학우들이 필요한 정보를 쉽게 찾을 수 있도록 합니다.','A website for the college','We will bring council projects and notices together so students can find the information they need.','events'],
-  [4,'인문학 골든벨 개최','인문대학 학우들이 함께 참여하는 퀴즈 대회를 엽니다.','Humanities Golden Bell','We will host a college-wide quiz for Humanities students.','']
-];
 function about(){
   main.innerHTML=`<div class="wrap inner about">${head(7,label(page))}
   <div class="aboutHero">
     ${img('humanities','portrait')}
-    <div><h2>${t('인문을 잇는 선율,<br>일상을 바꾸는 운율','Humanities in harmony.<br>A new rhythm for each day.')}</h2>
-    <p>${t('중앙대학교 제16대 인문대학 학생회 운율입니다.','We are Unyul, the 16th Student Council of the College of Humanities at Chung-Ang University.')}</p>
+    <div><h2>${lines(data.motto)}</h2>
+    <p>${lines(data.intro)}</p>
     ${insta()}</div>
     ${img('seal','seal',t('중앙대학교 인문대학 문양','College of Humanities emblem'))}
   </div>
   <h2 class="pledgeTitle">${t('운율의 공약','Our pledges')}</h2>
-  <ol class="pledges">${pledges.map(([n,ko,body,en,eng])=>`<li>${icon(n)}<div><h3>${t(ko,en)}</h3><p>${t(body,eng)}</p></div></li>`).join('')}</ol>
+  <ol class="pledges">${data.pledges.map((p,i)=>`<li>${icon([7,36,3,4][i]||7)}<div><h3>${txt(p.title)}</h3><p>${lines(p.body)}</p></div></li>`).join('')}</ol>
   </div>`;
 }
 function detail(kind,id){
@@ -239,7 +258,8 @@ function detail(kind,id){
   const meta=event?pair(t('대상','Eligibility'),txt(x.eligibility))+pair(t('신청 시작','Opens'),fmt(x.start,true))+pair(t('신청 마감','Deadline'),fmt(x.deadline,true))+pair(t('행사일','Event'),fmt(x.date,true))+pair(t('장소','Venue'),txt(x.place))+pair(t('문의','Contact'),txt(x.contact)):
     work?pair(t('작가','Artist'),txt(x.author))+pair(t('작가 소개','About the artist'),txt(x.bio))+pair(t('연도','Year'),txt(x.year))+pair(t('대회','Competition'),txt(x.contest))+pair(t('장르','Genre'),txt(x.genre))+pair(t('상','Prize'),txt(x.prize)):
       pair(t('행사일','Event'),fmt(x.date,true));
-  const imageList=x.images || (x.cover?[{src:x.cover,alt:x.alt}]:[]);
+  const imageList=Array.isArray(x.images)?x.images.filter(i=>safe(i?.src)):[];
+  if(safe(x.cover) && !imageList.some(i=>i.src===x.cover)) imageList.unshift({src:x.cover,alt:x.alt});
   const caption=safe(value(x.captions));
   dialog.innerHTML=`<div class="modalHead"><strong>${label(kind)}</strong><button data-close aria-label="${t('닫기','Close')}" autofocus>${closeIcon}</button></div>
   <article>
@@ -262,7 +282,7 @@ document.addEventListener('click',ev=>{
   const a=ev.target.closest('a');
   if (a?.classList.contains('skip')) {ev.preventDefault();main.focus();return;}
   if(q('#menu').classList.contains('open')&&!ev.target.closest('#toggle')) toggleMenu(false);
-  if (a && a.hash===location.hash && !ev.ctrlKey && !ev.metaKey){ev.preventDefault();window.scrollTo(0,0);main.focus({preventScroll:true});}
+  if (a?.getAttribute('href')?.startsWith('#') && a.hash===location.hash && !ev.ctrlKey && !ev.metaKey){ev.preventDefault();window.scrollTo(0,0);main.focus({preventScroll:true});}
   const btn=ev.target.closest('button');
   if(!btn) return;
   if(btn.dataset.season!==undefined) setSeason(Number(btn.dataset.season));

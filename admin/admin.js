@@ -1,0 +1,375 @@
+(() => {
+'use strict';
+const el = s => document.querySelector(s);
+const page = el('#page'), popup = el('#popup'), panel = el('#panel'), auth = el('#auth');
+const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const word = (a,l='ko') => typeof a==='object'&&a ? (a[l] || a.ko || a.en || '') : String(a ?? '');
+const equal = (a,b) => JSON.stringify(a)===JSON.stringify(b);
+const ref = (url,title) => '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+' ↗</a>';
+const pages = {
+  awards:['공모전 수상작',15,'수상작'], gallery:['재학생 전시',72,'작품'],
+  events:['사업 일정과 공지',20,'일정·공지'], stories:['사업 스케치',27,'스케치'],
+  home:['첫 화면',7], about:['학생회 소개',4], links:['연결 주소',3]
+};
+const lists = Object.keys(pages).slice(0,4);
+const fields = {
+  title:'제목', year:'연도', genre:'장르', contest:'공모전·대회명', prize:'수상 내역', author:'작가명', bio:'작가 소개', body:'본문',
+  eligibility:'참여 대상', place:'장소', contact:'문의처', start:'신청 시작', deadline:'신청 마감', date:'행사일', form:'신청 링크', link:'관련 자료 링크',
+  motto:'슬로건',greeting:'인사말',deadlinesTitle:'마감 안내 제목',storiesText:'사업 스케치 안내',awardsText:'수상작 안내',galleryText:'재학생 전시 안내',
+  intro:'학생회 소개글', instagram:'학생회 인스타그램', exhibitionForm:'재학생 전시 신청 폼'
+};
+const groups = {
+  awards:['title','year','genre','contest','prize','author','bio','body','link'],
+  gallery:['title','year','genre','author','bio','body','link'],
+  events:['title','start','deadline','date','place','eligibility','contact','body','form','link'],
+  stories:['title','date','body','link'],
+  home:['motto','greeting','deadlinesTitle','storiesText','awardsText','galleryText'],
+  about:['intro'], links:['instagram','exhibitionForm']
+};
+const examples={title:'제목을 입력하세요',genre:'시, 소설, 사진 등',contest:'공모전 이름',prize:'대상, 최우수상 등',author:'익명으로 게시하려면 비워 두세요',body:'학우들에게 전할 내용을 적어 주세요.',bio:'공개에 동의한 내용만 적어 주세요.',place:'장소 또는 온라인',eligibility:'참여할 수 있는 대상',contact:'학생회 공식 연락처'};
+const urls=['instagram','exhibitionForm','form','link'];
+const dates=['start','deadline','date'];
+const plain = k=>k==='year'||urls.includes(k)||dates.includes(k);
+let data, session, media, dirty=false, busy=false, kind='awards', itemIndex=-1, editing=false;
+const isList = ()=>lists.includes(kind);
+const step = ()=>pages[kind][0];
+const original = ()=>isList()?(data[kind][itemIndex]||{}):data;
+const change = ()=>{dirty=true;const state=el('#saveState');if(state)state.textContent='게시 전 변경 사항이 있어요.'};
+const firstControl = ()=>el('#main').focus({preventScroll:true});
+const note = (html='')=>{el('#notice').hidden=!html;el('#notice').innerHTML=html};
+function openDialog(title,html) {
+  el('#popupTitle').textContent=title;
+  panel.innerHTML=html;
+  popup.showModal();
+  popup.scrollTop=0;
+}
+function confirmMove(fn) {
+  if(!dirty&&!media?.pending()){fn();return}
+  openDialog('작성을 그만둘까요?',`<p>게시하지 않은 내용과 첨부 파일은 사라집니다.</p>
+    <div class="bar"><button data-close class="secondary">계속 작성</button><button id="leave" class="danger">작성 취소</button></div>`);
+  el('#leave').onclick=()=>{popup.close();fn()};
+}
+function clear(){
+  media?.dispose();media=null;dirty=false;editing=false;itemIndex=-1;note();
+  page.replaceChildren();
+}
+function navigate(next,mode='default',index=-1) {
+  clear();kind=next;navigation();
+  window.scrollTo(0,0);
+  if(isList()&&mode!=='edit'&&(mode==='list'||data[kind].length))list();
+  else editor(index);
+  document.title=step()+' · 운율 편집실';
+  firstControl();
+}
+function navigation(){
+  el('#nav').innerHTML=Object.entries(pages).map(([key,[title,n]])=>
+    (key==='awards'?'<h2>게시물</h2>':key==='home'?'<h2>홈페이지</h2>':'')+
+    `<button type="button" data-section="${key}" ${key===kind?'aria-current="page"':''}><img width="26" height="26" src="../assets/icon-${n}.png" alt="">${title}${lists.includes(key)?'<span>'+data[key].length+'</span>':''}</button>`
+  ).join('');
+}
+el('#nav').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b||busy)return;
+  if(b.dataset.section!==kind||editing&&isList())confirmMove(()=>navigate(b.dataset.section));
+};
+function heading(subtitle,control=''){
+  return `<div class="heading"><div><h1>${step()}</h1><p>${esc(subtitle)}</p></div>${control}</div>`;
+}
+function list(){
+  const a=data[kind],noun=pages[kind][2];
+  page.innerHTML=heading('홈페이지에 게시한 글을 선택해 수정하거나 내릴 수 있어요.',`<button class="primary" id="new">＋ ${noun} 등록</button>`)+
+   (a.length?`<div class="sheet"><label class="search"><img src="../assets/icon-13.png" alt="" width="25"><input type="search" id="filter" placeholder="제목이나 작가명으로 찾기" aria-label="게시물 검색"></label><div id="results"></div></div>`:
+    '<p class="sheet empty">아직 게시된 글이 없습니다.</p>');
+  el('#new').onclick=()=>navigate(kind,'edit');
+  if(!a.length)return;
+  const norm=v=>String(v).normalize('NFC').toLowerCase().replace(/\s/g,'');
+  function filter(){
+    const term=norm(el('#filter').value);
+    el('#results').innerHTML=a.map((x,i)=>{
+      if(![x.title,x.author,x.contest].some(f=>['ko','en'].some(lang=>norm(word(f,lang)).includes(term))))return '';
+      const meta=[x.year,word(x.author),word(x.prize),x.deadline||x.date].filter(Boolean).join(' · ');
+      return `<button class="entry" data-edit="${i}"><span>${esc(word(x.title))}<small>${esc(meta)}</small></span><b>수정 ›</b></button>`;
+    }).join('')||'<p class="empty">일치하는 글이 없습니다.</p>';
+  }
+  el('#filter').oninput=filter;filter();
+  el('#results').onclick=e=>{const b=e.target.closest('[data-edit]');if(b)navigate(kind,'edit',Number(b.dataset.edit))};
+}
+const bilingual=(v,lang)=>v&&typeof v==='object'?v[lang]||'':lang==='ko'?v||'':'';
+function dateValue(v){
+  if(!v||!v.includes('T'))return v||'';
+  const n=Date.parse(v.replace(/(T\d\d:\d\d(:\d\d)?)$/,'$1+09:00'));
+  return Number.isFinite(n)?new Date(n+32400000).toISOString().slice(0,16):'';
+}
+function control(k,item,lang='ko',name=k,label=fields[k]){
+  const isEn=lang==='en', id=esc(name+(isEn?'-en':''));
+  let val=plain(k)?item[k]||'':bilingual(item[k],lang);
+  const required=!isEn&&(['title','year','contest','prize','motto','intro','greeting','deadlinesTitle','storiesText','galleryText','awardsText','instagram'].includes(k)||(k==='date'&&kind==='stories')||name.startsWith('p-'));
+  const compact=['genre','year','contest','prize','author','place','contact','eligibility','start','deadline','date'].includes(k);
+  const rows=({body:7,bio:2,intro:3,greeting:2,motto:2})[k];
+  let limit=({title:140,motto:80,greeting:64,deadlinesTitle:38,body:40000,bio:800,intro:1200})[k]|| (urls.includes(k)?1500:160);
+  const hint=!isEn?(examples[k]||''):'';
+  const opt=`id="${id}" name="${id}" ${required?'required':''} ${isEn?'lang="en"':''}`;
+  let input;
+  if(dates.includes(k)){
+    const parts=dateValue(val).split('T');
+    input=`<span class="date"><input type="date" ${opt} value="${esc(parts[0])}"><input type="time" aria-label="${label} 시각" id="${id}-time" value="${esc(parts[1])}"></span>`;
+  }else if(k==='year'){
+    input=`<input ${opt} type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="네 자리 연도" value="${esc(val||new Date(Date.now()+32400000).getUTCFullYear())}">`;
+  }else if(rows) input=`<textarea ${opt} rows="${rows}" maxlength="${limit}" placeholder="${hint}">${esc(val)}</textarea>`;
+  else input=`<input type="${urls.includes(k)?'url':'text'}" ${opt} value="${esc(val)}" maxlength="${limit}" placeholder="${urls.includes(k)?'https://':hint}">`;
+  return `<div class="field${compact?' half':''}"><label for="${id}">${esc(label)}${isEn?' · EN':''}${required?' <span aria-hidden="true">*</span>':''}</label>${input}</div>`;
+}
+function inputs(lang){
+  let html=groups[kind].filter(k=>lang==='ko'||!plain(k)).map(k=>control(k,original(),lang,k,k==='title'&&['awards','gallery'].includes(kind)?'작품 제목':fields[k])).join('');
+  if(kind==='about')html+=data.pledges.map((p,i)=>control('title',p,lang,'p-'+i+'-title','공약 '+(i+1)+' 제목')+control('body',p,lang,'p-'+i+'-body','공약 '+(i+1)+' 내용')).join('');
+  return '<div class="grid">'+html+'</div>';
+}
+function editor(index) {
+  itemIndex=index;editing=true;
+  const editingPost=isList()&&index>=0;
+  const hints={awards:'수상 정보와 작품을 올리면 연도·장르·수상 내역으로 찾을 수 있어요.',gallery:'학우가 공개에 동의한 작품과 작가 소개를 올려 주세요.',events:'한국 시간 기준이에요. 마감 시각을 비우면 해당 날짜의 자정 직전까지 접수해요.',stories:'행사 날짜와 사진, 현장의 이야기를 담아 주세요.',home:'슬로건은 학생회 소개에도 함께 반영돼요. 두 줄로 적으면 읽기 좋아요.',about:'학생회 소개와 네 가지 공약을 편집할 수 있어요.',links:'재학생 전시 신청 폼 주소를 비우면 신청 버튼이 숨겨져요.'};
+  page.innerHTML=heading(hints[kind],isList()&&data[kind].length?'<button type="button" class="secondary" id="back">목록으로</button>':'')+
+    `<form id="edit" autocomplete="off" novalidate>
+      <section class="sheet">
+       <div class="sheetHead"><h2>${isList()?pages[kind][2]+(editingPost?' 수정':' 등록'):'내용 수정'}</h2><small>* 필수 항목</small></div>
+       ${inputs('ko')}
+       ${kind==='links'?'':'<details class="english"><summary>영문도 입력하기 <small>비워 두면 한국어로 표시돼요.</small></summary>'+inputs('en')+'</details>'}
+      </section>
+      ${isList()?'<section class="sheet"><h2>첨부 파일</h2><div id="media"></div></section>':''}
+      <div class="actions">
+        ${editingPost?'<button type="button" class="text remove" id="remove">게시물 내리기</button>':'<span id="saveState">이 탭에서만 작성 중</span>'}
+        <button class="secondary" type="button" id="preview">미리보기</button>
+        <button class="primary" type="submit">${editingPost||!isList()?'수정 게시':'게시하기'}</button>
+      </div>
+      <p id="problem" role="alert" class="error"></p>
+    </form>`;
+  if(el('#back'))el('#back').onclick=()=>confirmMove(()=>navigate(kind,'list'));
+  if(el('#remove'))el('#remove').onclick=()=>begin(true);
+  const form=el('#edit');
+  form.oninput=change;
+  form.onsubmit=e=>{e.preventDefault();begin(false)};
+  el('#preview').onclick=()=>{if(ready(false))preview()};
+  if(isList())media=window.mountMedia(el('#media'),{item:original(),kind,onChange:change});
+}
+
+function readField(id){return el('#'+id).value.trim()}
+function readPair(id){return {ko:readField(id),en:readField(id+'-en')}}
+function draft(){
+  const patch={};
+  for(const key of groups[kind]){
+    if(dates.includes(key)){
+      const d=readField(key),t=readField(key+'-time');
+      patch[key]=d&&t ? d+'T'+t+'+09:00' : d;
+    }else patch[key]=plain(key)?readField(key):readPair(key);
+  }
+  if(kind==='about')patch.pledges=data.pledges.map((p,i)=>({...p,title:readPair('p-'+i+'-title'),body:readPair('p-'+i+'-body')}));
+  const attachments=media?.read();
+  if(attachments)Object.assign(patch,attachments.fields);
+  return {patch,files:attachments?.files||[],urlFor:attachments?.urlFor};
+}
+function problem(msg){
+  const p=el('#problem');
+  p.textContent=msg;
+  if(msg)p.scrollIntoView({block:'nearest'});
+  return false;
+}
+function ready(validate=true){
+  problem('');
+  if(media?.pending())return problem('파일 확인이 끝나면 다시 시도해 주세요.');
+  if(!validate)return true;
+  const form=el('#edit');
+  const invalid=(node,msg)=>{
+    const details=node.closest('details');
+    if(details)details.open=true;
+    node.setCustomValidity(msg);node.reportValidity();
+    node.setCustomValidity('');return false;
+  };
+  for(const field of form.elements){
+    if(!field.willValidate)continue;
+    if(field.required&&!field.value.trim())return invalid(field,'이 항목을 입력해 주세요.');
+    if(!field.validity.valid)return invalid(field,field.validationMessage);
+  }
+  for(const k of urls){
+    const control=el('#'+k);
+    if(!control||!control.value.trim())continue;
+    let u;
+    try{u=new URL(control.value)}catch{}
+    if(!u||u.protocol!=='https:'||u.username||u.password)return invalid(control,'https://로 시작하는 공개 주소를 입력해 주세요.');
+    if(k==='instagram'&&(!/^(www\.|m\.)?instagram\.com$/i.test(u.hostname)||!/^\/[a-z0-9_.]{1,30}\/?$/i.test(u.pathname)))
+      return invalid(control,'인스타그램 프로필 주소를 입력해 주세요.');
+  }
+  for(const k of dates)if(el('#'+k)&&readField(k+'-time')&&!readField(k))return invalid(el('#'+k),'시각과 함께 날짜를 입력해 주세요.');
+  if(kind==='events'){
+    const {patch:x}=draft(),end=x.deadline||x.date;
+    if(x.form&&!x.deadline)return invalid(el('#deadline'),'신청 링크를 표시하려면 마감일을 입력해 주세요.');
+    if(x.start&&end&&(x.start.split('+')[0]>(end.includes('T')?end.split('+')[0]:end+'T23:59')))
+      return invalid(el('#start'),'시작일은 마감일이나 행사일보다 늦을 수 없습니다.');
+  }
+  if(!dirty&&(!isList()||itemIndex>=0))return problem('변경한 내용이 없습니다.');
+  return true;
+}
+function preview(){
+  const {patch:x,urlFor}=draft();
+  openDialog('게시 전 미리보기','<div id="langs"><button data-lang="ko">한국어</button><button data-lang="en">English</button></div><article id="sample"></article><div class="bar"><button class="secondary" data-close>편집으로 돌아가기</button></div>');
+  function show(lang){
+    for(const b of panel.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===lang));
+    const text=a=>esc(word(a,lang));
+    const line=(title,v)=>word(v,lang)?'<div class="line"><b>'+title+'</b><p>'+text(v)+'</p></div>':'';
+    const result=[];
+    if(isList())result.push('<small>'+step()+'</small><h3>'+(text(x.title)||'제목 미입력')+'</h3>');
+    for(const k of groups[kind]){
+      if(k==='title')continue;
+      if(k==='body')result.push('<p class="prose">'+text(x[k])+'</p>');
+      else if(dates.includes(k))result.push(line(fields[k],x[k].replace('T',' ').replace('+09:00','')));
+      else result.push(line(fields[k],x[k]));
+    }
+    if(x.pledges)for(const p of x.pledges)result.push(line(text(p.title),p.body));
+    if(isList()){
+      for(const i of [{src:x.cover,alt:x.alt},...x.images]){
+        if(!i.src||!urlFor(i.src))continue;
+        result.push('<figure><img src="'+esc(urlFor(i.src))+'" alt="'+text(i.alt)+'"><figcaption>'+text(i.caption)+'</figcaption></figure>');
+      }
+      if(x.pdf&&urlFor(x.pdf))result.push(ref(urlFor(x.pdf),'첨부 PDF 확인')+'<small>원본 링크 '+(x.allowDownload?'표시':'숨김')+'</small>');
+    }
+    el('#sample').lang=lang;
+    el('#sample').innerHTML=result.join('');
+  }
+  el('#langs').onclick=e=>{if(e.target.dataset.lang)show(e.target.dataset.lang)};
+  show('ko');
+}
+function validData(d){
+  return [...lists,'pledges'].every(k=>Array.isArray(d?.[k])&&d[k].every(x=>x&&typeof x==='object'))&&groups.home.concat('intro').every(k=>typeof d[k]?.ko==='string');
+}
+function updateLogin(){
+  el('#connect span').textContent=session?'연결 끊기':'GitHub 연결';
+  el('#connection').textContent=session?'@'+session.login+' 계정으로 연결했어요.':'게시 전까지 작성한 내용은 이 탭에만 남아요.';
+  el('#connect').disabled=false;
+}
+let nextStep=null;
+function login(after=null){
+  nextStep=after;
+  el('#login .error').textContent='';
+  el('#token').value='';
+  auth.showModal();
+  el('#token').focus();
+}
+el('#login').onsubmit=async e=>{
+  e.preventDefault();
+  if(busy)return;
+  const msg=el('#login .error');
+  if(!/^github_pat_[A-Za-z0-9_]+$/.test(readField('token'))){
+    msg.textContent='github_pat_로 시작하는 세분화된 개인 액세스 토큰을 입력해 주세요.';
+    el('#token').value='';return;
+  }
+  busy=true;
+  const lock=v=>auth.querySelectorAll('input,button').forEach(n=>n.disabled=v);
+  msg.textContent='저장소 권한과 최신 내용을 확인하고 있어요.';
+  lock(true);
+  try{
+    const attempt=window.UnyulGit.connect(readField('token'));
+    el('#token').value='';
+    const connected=await attempt;
+    if(!validData(connected.data))throw new Error('홈페이지 데이터의 형식을 확인해 주세요.');
+    session=connected;
+  }catch(err){msg.textContent=err.message;return}
+  finally{lock(false);busy=false}
+  auth.close();updateLogin();
+  if(nextStep){const fn=nextStep;nextStep=null;fn()}
+  else if(!dirty&&!media?.pending()){data=session.data;navigate(kind);note('GitHub에서 최신 내용을 불러왔습니다.')}
+};
+el('#connect').onclick=()=>{
+  if(!session){login();return}
+  session=null;updateLogin();
+  note('GitHub 연결을 끊었습니다. 작성 중인 내용은 이 탭에 남아 있습니다.');
+};
+el('#guide').onclick=()=>{
+  openDialog('홈페이지에 게시하는 법',
+    '<ol><li>메뉴를 선택하고 새 글을 작성하거나 기존 글을 수정하세요. 글과 첨부 파일은 새로고침하면 사라집니다.</li><li>미리보기에서 한글과 영어, 첨부 파일을 확인하세요. 게시 전에는 공개 범위와 학생회 내부 승인을 확인해 주세요.</li><li>GitHub 연결에서 학생회 저장소에 쓸 수 있는 토큰을 입력하세요. 처음 연결한다면 발급 안내를 펼쳐 보세요.</li><li>게시 버튼을 누르고 최종 확인하면 GitHub에 기록됩니다. 홈페이지에 반영되기까지 시간이 조금 걸릴 수 있어요.</li></ol><div class="bar"><button class="primary" data-close>확인</button></div>');
+};
+function oldPaths(post){
+  return [post.cover,post.pdf,...(post.images||[]).map(x=>x.src)].filter(s=>typeof s==='string'&&/^media\/uploads\/[a-f0-9-]+\.(jpg|png|webp|pdf)$/.test(s));
+}
+// Merge only the current record into the latest document. The branch itself is guarded by expectedHeadOid.
+function plan(deleting){
+  const next=structuredClone(session.data);
+  const {patch,files}=deleting?{patch:{},files:[]}:draft();
+  const before=original();
+  if(!isList()){
+    if(Object.keys(patch).some(k=>!equal(before[k],next[k])))return null;
+    Object.assign(next,patch);
+  }else if(itemIndex<0)next[kind].unshift(patch);
+  else{
+    const matches=next[kind].map((x,i)=>equal(x,before)?i:-1).filter(i=>i!==-1);
+    const index=equal(data[kind],next[kind])?itemIndex:matches.length===1?matches[0]:-1;
+    if(index<0)return null;
+    if(deleting)next[kind].splice(index,1);
+    else next[kind][index]={...before,...patch};
+  }
+  const serialized=JSON.stringify(next);
+  const remove=isList()?[...new Set(oldPaths(before))].filter(p=>!serialized.includes(p)):[];
+  const verb=deleting?'내리기':itemIndex<0&&isList()?'등록':'수정';
+  return {data:next,files,remove,message:step()+' '+verb,title:word(deleting?before.title:patch.title)||step()};
+}
+function begin(deleting){
+  if(busy||(!deleting&&!ready()))return;
+  if(!session){login(()=>begin(deleting));return}
+  const changes=plan(deleting);
+  if(!changes)return problem('편집 중인 항목이 GitHub에서 바뀌었습니다. 작성한 내용을 복사한 뒤 새로고침해 최신 버전을 확인하세요.');
+  if(equal(session.data,changes.data))return problem('변경한 내용이 없습니다.');
+  const label=deleting?'게시물 내리기':'홈페이지에 게시';
+  const detail=deleting?'글을 내리면 홈페이지의 목록에서 사라집니다.':'이 내용과 첨부 파일은 누구나 열람하고 저장할 수 있어요. 이름과 파일 속 개인정보를 다시 확인해 주세요.';
+  openDialog(label,
+    '<h3>'+esc(changes.title)+'</h3><p>'+detail+'</p>'+
+    '<p class="facts">'+esc(changes.message)+' · 첨부 추가 '+changes.files.length+'개 · 삭제 '+changes.remove.length+'개</p>'+
+    '<small>cau-inmun/16의 gh-pages에 즉시 기록됩니다. 글이나 파일을 내려도 GitHub 변경 이력에는 남습니다.</small>'+
+    '<label class="check"><input id="approval" type="checkbox"><span>'+(deleting?'게시물과 사용하지 않는 첨부 파일을 내리는 것을 확인했습니다.':'공개 동의와 담당 국장·학생회장 승인을 확인했습니다.')+'</span></label>'+
+    '<p class="error" role="alert" id="result"></p><div class="bar"><button data-close class="secondary">취소</button><button disabled id="publish" class="'+(deleting?'danger':'primary')+'">'+label+'</button></div>');
+  const submit=el('#publish'),approval=el('#approval');
+  approval.onchange=()=>{submit.disabled=!approval.checked};
+  submit.onclick=async()=>{
+    if(busy||!approval.checked||!session)return;
+    busy=true;
+    const status=el('#result');
+    const lock=v=>popup.querySelectorAll('button,input').forEach(n=>n.disabled=v);
+    lock(true);
+    let commit;
+    try{
+      commit=await session.publish({...changes,onProgress:t=>status.textContent=t});
+    }catch(err){
+      status.textContent=err.message;
+      lock(false);approval.checked=false;submit.disabled=true;
+      return;
+    }finally{busy=false}
+    popup.close();data=session.data;navigate(kind,'list');
+    const dest=kind==='links'?'gallery':kind;
+    note('GitHub에 '+(deleting?'삭제를':'변경 사항을')+' 기록했어요. 홈페이지에 반영되기까지 잠시 걸릴 수 있어요. '+ref(commit.url,'저장 기록')+' · '+ref('../#'+dest,'홈페이지 확인'));
+  };
+}
+for(const dialog of [auth,popup]){
+  dialog.addEventListener('click',e=>{if(!busy&&e.target.closest('[data-close]'))dialog.close()});
+  dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+  dialog.addEventListener('close',()=>{if(dialog===auth)el('#token').value='';else if(!popup.open)panel.replaceChildren()});
+}
+window.addEventListener('beforeunload',e=>{if(dirty||busy||media?.pending()){e.preventDefault();e.returnValue=true}});
+window.addEventListener('pagehide',()=>{
+  session=null;nextStep=null;el('#token').value='';
+  if(auth.open)auth.close();if(popup.open)popup.close();
+  updateLogin();
+});
+async function start(){
+  if(window.top!==window.self||(!window.isSecureContext&&!['localhost','127.0.0.1'].includes(location.hostname))){
+    page.textContent='관리자 페이지를 안전한 새 창에서 열어 주세요.';return;
+  }
+  try{
+    const response=await fetch('../content.json',{cache:'no-store'});
+    if(!response.ok)throw new Error();
+    data=await response.json();
+    if(!validData(data)||!window.mountMedia||!window.UnyulGit)throw new Error();
+    updateLogin();navigate(kind);
+  }catch{
+    page.innerHTML='<p role="alert">내용을 불러오지 못했습니다. 연결 상태를 확인하고 다시 시도하세요.</p><button class="secondary" id="retry">다시 시도</button>';
+    el('#retry').onclick=()=>location.reload();
+  }
+}
+start();
+})();

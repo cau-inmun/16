@@ -92,7 +92,10 @@ h2 .illustration,.pageTitle .illustration{width:36px;height:36px;object-fit:cont
 #footer{background:var(--ink);color:#fff}
 .foot{gap:21px;padding:30px 0;font-size:.91rem}
 .foot img{width:67px;filter:brightness(0) invert(1)}
-.foot .insta{margin-left:auto;color:white}.foot :focus-visible{outline-color:white}
+.footLinks{margin-left:auto;display:flex;align-items:center;justify-content:center;gap:0 20px;flex-wrap:wrap}
+.foot .insta{color:white}.foot :focus-visible{outline-color:white}
+.adminLink{display:flex;align-items:center;min-height:40px;font-size:.84rem;color:#dce8f4}
+.adminLink:hover{text-decoration:underline;text-underline-offset:5px}
 .inner{padding:42px 0 85px;min-height:62vh}
 .pageTitle{padding-bottom:26px;border-bottom:2px solid var(--ink);align-items:flex-end}
 .pageTitle h1{font-size:2.85rem;margin-top:14px}
@@ -224,7 +227,7 @@ summary{cursor:pointer}
   .shortcuts a{gap:17px;padding:20px}.shortcuts svg{display:block}
   .shortcuts b{font-size:1.6rem}.shortcuts small{font-size:.89rem;margin-top:2px}
   .foot{flex-wrap:wrap;gap:14px;justify-content:center;padding:22px 0}
-  .foot .insta{margin:0}
+  .footLinks{margin:0}
   .foot p{font-size:.84rem}.foot img{width:51px}
   .inner{padding:18px 0 48px}
   .pageTitle{display:block;padding-bottom:15px}
