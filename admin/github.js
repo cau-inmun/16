@@ -48,8 +48,15 @@
       return '저장소 규칙 때문에 gh-pages에 직접 게시할 수 없습니다. 저장소 관리자에게 문의해 주세요.';
     if (status === 403 || status === 404 || /forbidden|permission|not accessible|not.found|not permitted/i.test(reason))
       return access;
-    if (status === 422 || (publishing && errors?.length))
-      return '변경 사항을 게시할 수 없습니다. 다시 연결해 첨부 파일과 gh-pages 쓰기 권한을 확인해 주세요.';
+    if (publishing && /CommittableBranch|CreateCommitOnBranchInput|variable .*invalid value|field .*not defined|invalid value for argument|unknown argument|graphql_validation_failed/i.test(reason))
+      return 'GitHub가 게시 요청 형식을 거부했습니다. 이 탭에 원고를 남겨 두고 새 탭에서 최신 편집실을 열어 주세요. (입력 형식 오류)';
+    if (publishing && /file.*(does not exist|missing)|file path|could not delete|invalid path/i.test(reason))
+      return '첨부 파일 경로가 저장소와 다릅니다. 기존 첨부를 확인한 뒤 다시 시도하세요.';
+    if (status === 422 || (publishing && errors?.length)) {
+      const code = errors?.[0]?.type || errors?.[0]?.extensions?.code;
+      const known = ['UNPROCESSABLE','VALIDATION_FAILED','INTERNAL','BAD_USER_INPUT','INVALID_ARGUMENT','UNPROCESSABLE_ENTITY'];
+      return 'GitHub가 게시 요청을 거부했습니다. 이 탭에 원고가 남아 있습니다. 오류 번호를 알려 주세요. (HTTP ' + status + ' · ' + (known.includes(code) ? code : '게시 요청 오류') + ')';
+    }
     return publishing ? uncertain : 'GitHub에서 자료를 불러오지 못했습니다. 네트워크를 확인하고 다시 연결해 주세요.';
   }
 
@@ -155,7 +162,7 @@
         // One mutation changes the branch only when its head still equals the loaded revision.
         onProgress?.('GitHub에 게시 중입니다.');
         const result = await request(token, {
-          branch: { repositoryNameWithOwner: repository, refName: branch },
+          branch: { repositoryNameWithOwner: repository, branchName: branch },
           expectedHeadOid: sha, message: { headline }, fileChanges: { additions, deletions }
         });
         const updated = result.createCommitOnBranch?.commit?.oid;
