@@ -103,9 +103,10 @@ function dateValue(v){
 function control(k,item,lang='ko',name=k,label=fields[k]){
   const isEn=lang==='en', id=esc(name+(isEn?'-en':''));
   let val=plain(k)?item[k]||'':bilingual(item[k],lang);
-  const required=!isEn&&(['title','year','contest','prize','motto','intro','greeting','deadlinesTitle','storiesText','galleryText','awardsText','instagram'].includes(k)||(k==='date'&&kind==='stories')||name.startsWith('p-'));
-  const compact=['genre','year','contest','prize','author','place','contact','eligibility','start','deadline','date'].includes(k);
-  const rows=({body:7,bio:2,intro:3,greeting:2,motto:2})[k];
+  const department=name.startsWith('d-');
+  const required=!isEn&&(['title','year','contest','prize','motto','intro','greeting','deadlinesTitle','storiesText','galleryText','awardsText','instagram'].includes(k)||(k==='date'&&kind==='stories')||name.startsWith('p-')||(department&&k==='body'));
+  const compact=['genre','year','contest','prize','author','place','contact','eligibility','start','deadline','date'].includes(k)||(department&&!isEn&&k!=='body');
+  const rows=({body:department?3:7,bio:2,intro:3,greeting:2,motto:2})[k];
   let limit=({title:140,motto:80,greeting:64,deadlinesTitle:38,body:40000,bio:800,intro:1200})[k]|| (urls.includes(k)?1500:160);
   const hint=!isEn?(examples[k]||''):'';
   const opt=`id="${id}" name="${id}" ${required?'required':''} ${isEn?'lang="en"':''}`;
@@ -119,15 +120,28 @@ function control(k,item,lang='ko',name=k,label=fields[k]){
   else input=`<input type="${urls.includes(k)?'url':'text'}" ${opt} value="${esc(val)}" maxlength="${limit}" placeholder="${urls.includes(k)?'https://':hint}">`;
   return `<div class="field${compact?' half':''}"><label for="${id}">${esc(label)}${isEn?' · EN':''}${required?' <span aria-hidden="true">*</span>':''}</label>${input}</div>`;
 }
+function departmentInputs(lang){
+  if(!Array.isArray(data.departments)||!data.departments.length)return '';
+  const ko=lang==='ko';
+  const rows=data.departments.map((d,i)=>{
+    const prefix='d-'+i+'-';
+    return '<details><summary>'+esc(word(d.title,lang)||'국 '+(i+1))+'</summary><div class="grid">'+
+      control('title',d,lang,prefix+'title','국 이름')+
+      (ko?control('director',d,lang,prefix+'director','국장 이름'):'')+
+      control('body',d,lang,prefix+'body','국 소개')+'</div></details>';
+  }).join('');
+  return '<section class="departments"><h3>국별 소개'+(ko?'':' · EN')+'</h3>'+
+    (ko?'<small>홈페이지와 GitHub에 공개해도 되는 국장 이름만 적어 주세요. 비워 두면 이름은 표시되지 않아요.</small>':'')+rows+'</section>';
+}
 function inputs(lang){
   let html=groups[kind].filter(k=>lang==='ko'||!plain(k)).map(k=>control(k,original(),lang,k,k==='title'&&['awards','gallery'].includes(kind)?'작품 제목':fields[k])).join('');
-  if(kind==='about')html+=data.pledges.map((p,i)=>control('title',p,lang,'p-'+i+'-title','공약 '+(i+1)+' 제목')+control('body',p,lang,'p-'+i+'-body','공약 '+(i+1)+' 내용')).join('');
+  if(kind==='about')html+=departmentInputs(lang)+data.pledges.map((p,i)=>control('title',p,lang,'p-'+i+'-title','공약 '+(i+1)+' 제목')+control('body',p,lang,'p-'+i+'-body','공약 '+(i+1)+' 내용')).join('');
   return '<div class="grid">'+html+'</div>';
 }
 function editor(index) {
   itemIndex=index;editing=true;
   const editingPost=isList()&&index>=0;
-  const hints={awards:'수상 정보와 작품을 올리면 연도·장르·수상 내역으로 찾을 수 있어요.',gallery:'학우가 공개에 동의한 작품과 작가 소개를 올려 주세요.',events:'한국 시간 기준이에요. 마감 시각을 비우면 해당 날짜의 자정 직전까지 접수해요.',stories:'행사 날짜와 사진, 현장의 이야기를 담아 주세요.',home:'슬로건은 학생회 소개에도 함께 반영돼요. 두 줄로 적으면 읽기 좋아요.',about:'학생회 소개와 네 가지 공약을 편집할 수 있어요.',links:'재학생 전시 신청 폼 주소를 비우면 신청 버튼이 숨겨져요.'};
+  const hints={awards:'수상 정보와 작품을 올리면 연도·장르·수상 내역으로 찾을 수 있어요.',gallery:'학우가 공개에 동의한 작품과 작가 소개를 올려 주세요.',events:'한국 시간 기준이에요. 마감 시각을 비우면 해당 날짜의 자정 직전까지 접수해요.',stories:'행사 날짜와 사진, 현장의 이야기를 담아 주세요.',home:'슬로건은 학생회 소개에도 함께 반영돼요. 두 줄로 적으면 읽기 좋아요.',about:'학생회 소개글과 국별 소개, 네 가지 공약을 편집할 수 있어요.',links:'재학생 전시 신청 폼 주소를 비우면 신청 버튼이 숨겨져요.'};
   page.innerHTML=heading(hints[kind],isList()&&data[kind].length?'<button type="button" class="secondary" id="back">목록으로</button>':'')+
     `<form id="edit" autocomplete="off" novalidate>
       <section class="sheet">
@@ -162,7 +176,12 @@ function draft(){
       patch[key]=d&&t ? d+'T'+t+'+09:00' : d;
     }else patch[key]=plain(key)?readField(key):readPair(key);
   }
-  if(kind==='about')patch.pledges=data.pledges.map((p,i)=>({...p,title:readPair('p-'+i+'-title'),body:readPair('p-'+i+'-body')}));
+  if(kind==='about'){
+    patch.pledges=data.pledges.map((p,i)=>({...p,title:readPair('p-'+i+'-title'),body:readPair('p-'+i+'-body')}));
+    if(Array.isArray(data.departments))patch.departments=data.departments.map((d,i)=>({
+      ...d,title:readPair('d-'+i+'-title'),body:readPair('d-'+i+'-body'),director:readField('d-'+i+'-director')
+    }));
+  }
   const attachments=media?.read();
   if(attachments)Object.assign(patch,attachments.fields);
   return {patch,files:attachments?.files||[],urlFor:attachments?.urlFor};
@@ -179,8 +198,7 @@ function ready(validate=true){
   if(!validate)return true;
   const form=el('#edit');
   const invalid=(node,msg)=>{
-    const details=node.closest('details');
-    if(details)details.open=true;
+    for(let details=node.closest('details');details;details=details.parentElement?.closest('details'))details.open=true;
     node.setCustomValidity(msg);node.reportValidity();
     node.setCustomValidity('');return false;
   };
@@ -222,6 +240,10 @@ function preview(){
       if(k==='body')result.push('<p class="prose">'+text(x[k])+'</p>');
       else if(dates.includes(k))result.push(line(fields[k],x[k].replace('T',' ').replace('+09:00','')));
       else result.push(line(fields[k],x[k]));
+    }
+    if(x.departments)for(const d of x.departments){
+      const name=d.director?' <small>'+(lang==='ko'?'국장 ':'Director ')+esc(d.director)+'</small>':'';
+      result.push(line(text(d.title)+name,d.body));
     }
     if(x.pledges)for(const p of x.pledges)result.push(line(text(p.title),p.body));
     if(isList()){

@@ -160,7 +160,7 @@ function home() {
     </section>
     <a class="postcard" href="${hash('about')}">
       <span><b>${lines(data.greeting)}</b>
-      <span class="more">${t('학생회 공약 보기','Our pledges')} ${arrow}</span></span>
+      <span class="more">${t('조직도와 공약 보기','Council & pledges')} ${arrow}</span></span>
       ${img('humanities','puang')}
     </a>
   </div>
@@ -237,6 +237,26 @@ function library(){
   form.onreset=()=>setTimeout(filter,0);
   filter();
 }
+function organization(){
+  if(!Array.isArray(data.departments) || !data.departments.length)return '';
+  const branches=data.departments.map(d=>{
+    const director=value(d.director).trim();
+    return `<li class="bureau">
+      ${Number.isInteger(d.icon)?icon(d.icon):''}
+      <div><h5><span>${txt(d.title)}</span></h5>
+      ${director?`<p class="director">${t('국장','Director')} ${escape(director)}</p>`:''}
+      <p>${lines(d.body)}</p></div>
+    </li>`;
+  }).join('');
+  return `<section class="organization" aria-labelledby="org-heading">
+    <h2 class="aboutTitle" id="org-heading">${t('조직도와 국별 소개','Council structure and departments')}</h2>
+    <div class="orgTree">
+      <h3 class="orgBoard">${t('회장단','Council leadership')} <span>${t('회장 · 부회장','President · Vice President')}</span></h3>
+      <h4 class="orgChair">${t('집행위원장','Executive Committee Chair')}</h4>
+      <ul class="orgBranches" role="list" aria-label="${t('집행국','Departments')}">${branches}</ul>
+    </div>
+  </section>`;
+}
 function about(){
   main.innerHTML=`<div class="wrap inner about">${head(7,label(page))}
   <div class="aboutHero">
@@ -246,7 +266,8 @@ function about(){
     ${insta()}</div>
     ${img('seal','seal',t('중앙대학교 인문대학 문양','College of Humanities emblem'))}
   </div>
-  <h2 class="pledgeTitle">${t('운율의 공약','Our pledges')}</h2>
+  ${organization()}
+  <h2 class="aboutTitle">${t('운율의 공약','Our pledges')}</h2>
   <ol class="pledges">${data.pledges.map((p,i)=>`<li>${icon([7,36,3,4][i]||7)}<div><h3>${txt(p.title)}</h3><p>${lines(p.body)}</p></div></li>`).join('')}</ol>
   </div>`;
 }

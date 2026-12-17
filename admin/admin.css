@@ -75,6 +75,13 @@ input::placeholder,textarea::placeholder{color:#788b9a;opacity:1}
 .english summary{font-weight:650;font-size:.96rem}
 .english small{margin-left:8px}
 .english .grid{margin-top:20px}
+.departments{grid-column:1/-1;border-bottom:1px solid var(--line)}
+.departments h3{font-size:1rem;margin-bottom:6px}
+.departments small{display:block;margin-bottom:12px}
+.departments details{border-top:1px solid var(--line)}
+.departments summary{padding:12px 4px;font-weight:650;color:var(--ink)}
+.departments summary:hover,.departments details[open] summary{background:#f1f7fc}
+.departments .grid{margin:14px 0 20px}
 #media{margin-top:9px}
 .actions{position:sticky;bottom:0;padding:13px 0 max(13px,env(safe-area-inset-bottom));z-index:2;justify-content:flex-end;gap:11px;background:#f6f8f9fa;border-top:1px solid var(--line)}
 .actions>:first-child{margin-right:auto}

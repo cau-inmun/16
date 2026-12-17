@@ -139,7 +139,58 @@ h2 .illustration,.pageTitle .illustration{width:36px;height:36px;object-fit:cont
 .seal{margin-left:auto;width:13%;border-radius:5px;transform:rotate(3deg)}
 .aboutHero h2{font-size:2.8rem;transform:rotate(-1deg);margin-bottom:18px}
 .aboutHero p{margin-bottom:7px;font-weight:550}
-.pledgeTitle{margin-top:48px;padding-bottom:16px;border-bottom:1.6px solid var(--ink)}
+.aboutTitle{margin-top:48px;padding-bottom:16px;border-bottom:1.6px solid var(--ink)}
+.orgTree{--branch:#89a8bf;--arm:clamp(22px,3.6vw,45px);--gap:22px;padding:32px 0 0}
+.orgBoard,.orgChair{position:relative;margin:0 auto;text-align:center;width:fit-content;max-width:100%;color:var(--ink);font:700 1.65rem/1.25 var(--hand);border-radius:5px 3px 6px 4px}
+.orgBoard{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 15px;background:var(--ink);color:white;padding:10px 32px;min-width:min(265px,100%)}
+.orgBoard span{font:550 1rem/1.55 var(--sans)}
+.orgChair{background:var(--sky);margin-top:var(--gap);padding:8px 26px;min-width:min(196px,100%);font-size:1.46rem}
+.orgChair:before{content:"";position:absolute;bottom:100%;left:50%;height:var(--gap);border-left:2px solid var(--branch)}
+.orgBranches{position:relative;display:grid;grid-auto-rows:1fr;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap) calc(2 * var(--arm));padding-top:var(--gap)}
+.bureau{position:relative;display:flex;align-items:center;gap:18px;padding:21px clamp(16px,2vw,26px);border-radius:4px 8px 3px 6px;box-shadow:inset 0 0 0 1px #b8cddb}
+.bureau:before,.bureau:after{content:"";position:absolute;pointer-events:none}
+.bureau:before{top:50%;width:var(--arm);border-top:2px solid var(--branch)}
+.bureau:nth-child(odd):before{left:100%}
+.bureau:nth-child(even):before{right:100%}
+.bureau:nth-child(odd):after{left:calc(100% + var(--arm));top:calc(-1 * var(--gap));bottom:0;border-left:2px solid var(--branch)}
+.bureau:nth-child(odd):nth-last-child(-n+2):after{bottom:calc(50% - 2px)}
+.bureau .illustration{width:48px;height:48px;flex:none;object-fit:contain;transform:rotate(-5deg)}
+.bureau:nth-child(even) .illustration{transform:rotate(4deg)}
+.bureau h5{font:700 1.6rem/1.24 var(--hand);letter-spacing:-.03em;color:var(--ink);margin:0 0 6px}
+.bureau h5 span{background:linear-gradient(transparent 65%,var(--mark,#d9edfa) 65% 91%,transparent 91%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.bureau:nth-child(3n+2){--mark:#ffedb3}
+.bureau:nth-child(3n){--mark:#fbe0de}
+.bureau p{color:var(--muted);font-size:.97rem;line-height:1.62}
+.bureau p:lang(ko){letter-spacing:-.035em;text-wrap:balance}
+.bureau .director{color:var(--ink);font-weight:600;font-size:.9rem;margin-bottom:3px}
+.orgTree:lang(en) :is(.orgBoard,.orgChair,h5){font:700 1.15rem/1.38 var(--sans);letter-spacing:-.015em}
+@media(min-width:801px){
+  .bureau>div{align-self:stretch}
+  .bureau p:lang(ko){max-width:23em}
+}
+@media(max-width:800px){
+  .orgTree{--gap:16px;--arm:20px;padding-top:24px}
+  .orgBranches{grid-template-columns:100%;margin-left:calc(2px + var(--arm));padding-top:calc(2 * var(--gap))}
+  .orgBranches:before{content:"";position:absolute;top:0;left:calc(-1 * var(--arm));right:50%;height:var(--gap);margin-right:calc(var(--arm) / 2 - 1px);border:solid var(--branch);border-width:0 2px 2px 0;border-bottom-right-radius:5px}
+  .bureau{gap:12px;padding:17px 15px}
+  .bureau .illustration{height:38px;width:38px}
+  .bureau h5{font-size:1.42rem}
+  .bureau p{font-size:.94rem}
+  .bureau p:lang(ko){letter-spacing:-.04em}
+  .orgBranches .bureau:before{left:auto;right:100%}
+  .orgBranches .bureau:after{left:calc(-1 * var(--arm));top:calc(-1 * var(--gap));bottom:0;border-left:2px solid var(--branch)}
+  .orgBranches .bureau:not(:last-child):after{bottom:0}
+  .orgBranches .bureau:last-child:after{bottom:calc(50% - 2px)}
+}
+@media(max-width:480px){
+  .orgTree{--arm:15px}
+  .orgBoard,.orgChair{padding-inline:16px}
+  .orgBoard span{font-size:.93rem}
+  .bureau{display:block}
+  .bureau .illustration{float:left;width:30px;height:30px;margin-right:10px}
+  .bureau p{clear:both}
+  .bureau h5{min-height:30px;padding-left:40px}
+}
 .pledges li{display:flex;align-items:center;gap:26px;padding:25px 12px;border-bottom:1px solid var(--line)}
 .pledges img{width:48px;height:50px;object-fit:contain}
 .pledges li:nth-child(odd) img{transform:rotate(-7deg)}
@@ -303,4 +354,3 @@ summary{cursor:pointer}
   .seasons button{width:27px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-

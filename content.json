@@ -29,6 +29,80 @@
     "ko": "인문대학 학우들의 창작물을 소개합니다.",
     "en": "Discover work by Humanities students."
   },
+  "departments": [
+    {
+      "title": {
+        "ko": "연대사업국",
+        "en": "Community Relations"
+      },
+      "body": {
+        "ko": "농민학생연대활동, 체육대회, 선배와의 만남 등을 통해 인문대학 소속 학우들의 연대를 담당",
+        "en": "We bring students together through farmer–student solidarity activities, sports days and meetings with alumni."
+      },
+      "director": "",
+      "icon": 42
+    },
+    {
+      "title": {
+        "ko": "문화기획국",
+        "en": "Cultural Events"
+      },
+      "body": {
+        "ko": "새내기 새로배움터, 대동제 등 인문대학 내의 모든 문화 사업을 기획하고, 집행을 담당",
+        "en": "We plan and run cultural events for the college, including the orientation retreat for new students and the Daedongje festival."
+      },
+      "director": "",
+      "icon": 18
+    },
+    {
+      "title": {
+        "ko": "일상복지국",
+        "en": "Student Welfare"
+      },
+      "body": {
+        "ko": "대여 사업, 강의실 및 열람실 개방 등 인문대학 학우들의 생활 복지 전반을 담당",
+        "en": "We run services for everyday student life, from lending supplies to opening classrooms and reading rooms for study."
+      },
+      "director": "",
+      "icon": 16
+    },
+    {
+      "title": {
+        "ko": "학술자치국",
+        "en": "Academic Affairs & Student Autonomy"
+      },
+      "body": {
+        "ko": "문학 공모전, 학술 프로그램, 노을독서 등 인문대학에서 진행하는 학술과 자치 관련 사업 전반을 담당",
+        "en": "We organize academic and student-led programs, including the literary competition and the Noeul reading program."
+      },
+      "director": "",
+      "icon": 36
+    },
+    {
+      "title": {
+        "ko": "홍보편집국",
+        "en": "Publicity & Design"
+      },
+      "body": {
+        "ko": "인문대학에서 주관하는 모든 사업에 대한 홍보와 홍보물 제작을 담당",
+        "en": "We design publicity materials and keep students informed about the college’s programs and events."
+      },
+      "director": "",
+      "icon": 27
+    },
+    {
+      "title": {
+        "ko": "재정사무국",
+        "en": "Finance & Administration"
+      },
+      "body": {
+        "ko": "인문대학 학생회에서 진행하는 사업 전반에 대한 예산을 편성•검토하고, 인문대학의 사무를 담당",
+        "en": "We prepare and review budgets for council projects and handle the council’s day-to-day administration."
+      },
+      "director": "",
+      "icon": 70
+    }
+  ],
   "pledges": [
     {
       "title": {
