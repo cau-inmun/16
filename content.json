@@ -145,7 +145,43 @@
       }
     }
   ],
-  "events": [],
+  "events": [
+    {
+      "title": {
+        "ko": "야호 종강이다",
+        "en": ""
+      },
+      "start": "2026-12-21T21:00+09:00",
+      "deadline": "2026-12-21T21:50+09:00",
+      "date": "2026-12-22",
+      "place": {
+        "ko": "온라인",
+        "en": ""
+      },
+      "eligibility": {
+        "ko": "누구나",
+        "en": ""
+      },
+      "contact": {
+        "ko": "",
+        "en": ""
+      },
+      "body": {
+        "ko": "",
+        "en": ""
+      },
+      "form": "https://cau-inmun.github.io/16",
+      "link": "https://cau-inmun.github.io/16",
+      "cover": "",
+      "alt": {
+        "ko": "",
+        "en": ""
+      },
+      "images": [],
+      "pdf": "",
+      "allowDownload": false
+    }
+  ],
   "stories": [],
   "awards": [
     {
