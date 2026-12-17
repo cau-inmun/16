@@ -19,7 +19,7 @@ svg{flex-shrink:0;vertical-align:middle}
 .wrap{width:min(89%,1112px);margin-inline:auto}
 main{flex:1}
 #header{position:relative;z-index:4;border-bottom:1px solid #d1dfea;background:white}
-.top,.brand,nav,.tools,.tools a,.insta,.more,.button,.foot,.heading,h2,.back,.pageTitle,.pageTitle h1,.filters,.row,.work,.search,.modalHead,.seasons{display:flex;align-items:center}
+.top,.brand,nav,.tools,.tools a,.contactLink,.more,.button,.foot,.heading,h2,.back,.pageTitle,.pageTitle h1,.filters,.row,.work,.search,.modalHead,.seasons{display:flex;align-items:center}
 .top{height:87px;justify-content:space-between;gap:20px}
 .brand{gap:15px;color:var(--ink);flex-shrink:0}
 .brand img,.foot img{aspect-ratio:400/213;object-fit:contain}
@@ -32,7 +32,7 @@ main{flex:1}
 #menu a:after,.more:after{content:"";position:absolute;left:-3%;right:-3%;bottom:9px;height:.55em;transform:rotate(-1.7deg) scaleX(0);background:var(--yellow);transform-origin:left;transition:transform .16s ease;z-index:-1;border-radius:30% 9% 37% 25%}
 #menu a:is(:hover,[aria-current]):after,.more:hover:after,.postcard:hover .more:after{transform:rotate(-1.7deg) scaleX(1)}
 .tools{gap:16px}.tools a{font-size:.875rem;font-weight:650;gap:6px;min-height:44px}
-.tools a:hover,.insta:hover{text-decoration:underline;text-underline-offset:5px}
+.tools a:hover,.contactLink:hover{text-decoration:underline;text-underline-offset:5px}
 #toggle{display:none}
 .home{padding:46px 0 72px}
 .diary{border:1.75px solid var(--ink);border-radius:7px 9px 10px 6px;background:white;position:relative;isolation:isolate;box-shadow:2px 3px 0 #e2eaf2,3px 4px 0 #849cb1}
@@ -61,7 +61,7 @@ main{flex:1}
 .heading{border-bottom:1.6px solid var(--ink);padding:0 0 10px}
 h2,.shortcuts b,.pageTitle h1{font:700 2.03rem/1.2 var(--hand);letter-spacing:-.045em;color:var(--ink);gap:12px}
 h2 .illustration,.pageTitle .illustration{width:36px;height:36px;object-fit:contain;transform:rotate(-6deg)}
-.more,.back,.insta{font-size:.93rem;gap:6px;font-weight:600;color:var(--ink);min-height:40px;width:fit-content;position:relative;isolation:isolate}
+.more,.back,.contactLink{font-size:.93rem;gap:6px;font-weight:600;color:var(--ink);min-height:40px;width:fit-content;position:relative;isolation:isolate}
 .more svg,.back svg,.shortcuts svg,.row svg,.work svg{transition:transform .15s ease}
 .more:hover svg,.postcard:hover .more svg,.shortcuts a:hover svg,.row:hover svg,.work:hover svg{transform:translateX(3px)}
 .lined{background:repeating-linear-gradient(0deg,#dbe5ef 0 1px,transparent 1px 42px);min-height:168px}
@@ -93,7 +93,7 @@ h2 .illustration,.pageTitle .illustration{width:36px;height:36px;object-fit:cont
 .foot{gap:21px;padding:30px 0;font-size:.91rem}
 .foot img{width:67px;filter:brightness(0) invert(1)}
 .footLinks{margin-left:auto;display:flex;align-items:center;justify-content:center;gap:0 20px;flex-wrap:wrap}
-.foot .insta{color:white}.foot :focus-visible{outline-color:white}
+.foot .contactLink{color:white;max-width:100%}.foot :focus-visible{outline-color:white}
 .adminLink{display:flex;align-items:center;min-height:40px;font-size:.84rem;color:#dce8f4}
 .adminLink:hover{text-decoration:underline;text-underline-offset:5px}
 .inner{padding:42px 0 85px;min-height:62vh}
@@ -199,6 +199,10 @@ article a,article figure,article video,#pdf:not(:empty){margin-top:24px}
 article img,article video{max-width:100%;margin-inline:auto}
 figcaption{font-size:.9rem;color:var(--muted);text-align:center;margin:8px 0}
 summary{cursor:pointer}
+@media(max-width:1199px){
+  .foot{flex-wrap:wrap;gap:14px;justify-content:center;padding:22px 0}
+  .footLinks{margin:0;width:100%}
+}
 @media(max-width:1060px){
   .wrap{width:92%}
   #menu{gap:20px}#menu a{font-size:.96rem}
@@ -264,8 +268,6 @@ summary{cursor:pointer}
   .shortcuts{grid-template-columns:1fr;gap:28px;margin-top:45px}
   .shortcuts a{gap:17px;padding:20px}.shortcuts svg{display:block}
   .shortcuts b{font-size:1.6rem}.shortcuts small{font-size:.89rem;margin-top:2px}
-  .foot{flex-wrap:wrap;gap:14px;justify-content:center;padding:22px 0}
-  .footLinks{margin:0}
   .foot p{font-size:.84rem}.foot img{width:51px}
   .inner{padding:18px 0 48px}
   .pageTitle{display:block;padding-bottom:15px}
@@ -291,6 +293,14 @@ summary{cursor:pointer}
   .pledges li{gap:18px;padding-inline:0}.pledges img{width:38px}
   .pledges h3{font-size:1.08rem}
   .pledges p{font-size:.95rem}
+}
+@media(max-width:680px){
+  .footLinks{max-width:360px;gap:0 16px}
+  .footLinks .contactLink{font-size:.88rem;gap:5px}
+}
+@media(max-width:389px){
+  .footLinks{column-gap:12px}
+  .footLinks .contactLink svg:nth-of-type(2){display:none}
 }
 @media(max-width:525px){
   .scene{width:142%;max-width:none;left:-11%;bottom:0}

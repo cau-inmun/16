@@ -16,7 +16,7 @@ const fields = {
   title:'제목', year:'연도', genre:'장르', contest:'공모전·대회명', prize:'수상 내역', author:'작가명', bio:'작가 소개', body:'본문',
   eligibility:'참여 대상', place:'장소', contact:'문의처', start:'신청 시작', deadline:'신청 마감', date:'행사일', form:'신청 링크', link:'관련 자료 링크',
   motto:'슬로건',greeting:'인사말',deadlinesTitle:'마감 안내 제목',storiesText:'사업 스케치 안내',awardsText:'수상작 안내',galleryText:'재학생 전시 안내',
-  intro:'학생회 소개글', instagram:'학생회 인스타그램', exhibitionForm:'재학생 전시 신청 폼'
+  intro:'학생회 소개글', instagram:'학생회 인스타그램', kakaoChannel:'카카오톡 채널', email:'학생회 공개 이메일', exhibitionForm:'재학생 전시 신청 폼'
 };
 const groups = {
   awards:['title','year','genre','contest','prize','author','bio','body','link'],
@@ -24,12 +24,12 @@ const groups = {
   events:['title','start','deadline','date','place','eligibility','contact','body','form','link'],
   stories:['title','date','body','link'],
   home:['motto','greeting','deadlinesTitle','storiesText','awardsText','galleryText'],
-  about:['intro'], links:['instagram','exhibitionForm']
+  about:['intro'], links:['instagram','kakaoChannel','email','exhibitionForm']
 };
 const examples={title:'제목을 입력하세요',genre:'시, 소설, 사진 등',contest:'공모전 이름',prize:'대상, 최우수상 등',author:'익명으로 게시하려면 비워 두세요',body:'학우들에게 전할 내용을 적어 주세요.',bio:'공개에 동의한 내용만 적어 주세요.',place:'장소 또는 온라인',eligibility:'참여할 수 있는 대상',contact:'학생회 공식 연락처'};
-const urls=['instagram','exhibitionForm','form','link'];
+const urls=['instagram','kakaoChannel','exhibitionForm','form','link'];
 const dates=['start','deadline','date'];
-const plain = k=>k==='year'||urls.includes(k)||dates.includes(k);
+const plain = k=>k==='year'||k==='email'||urls.includes(k)||dates.includes(k);
 let data, session, media, dirty=false, busy=false, kind='awards', itemIndex=-1, editing=false;
 const isList = ()=>lists.includes(kind);
 const step = ()=>pages[kind][0];
@@ -117,7 +117,8 @@ function control(k,item,lang='ko',name=k,label=fields[k]){
   }else if(k==='year'){
     input=`<input ${opt} type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="네 자리 연도" value="${esc(val||new Date(Date.now()+32400000).getUTCFullYear())}">`;
   }else if(rows) input=`<textarea ${opt} rows="${rows}" maxlength="${limit}" placeholder="${hint}">${esc(val)}</textarea>`;
-  else input=`<input type="${urls.includes(k)?'url':'text'}" ${opt} value="${esc(val)}" maxlength="${limit}" placeholder="${urls.includes(k)?'https://':hint}">`;
+  else if(k==='email') input=`<input type="email" ${opt} value="${esc(val)}" maxlength="254" placeholder="mailto: 없이 이메일 주소만 입력하세요">`;
+  else input=`<input type="${urls.includes(k)?'url':'text'}" ${opt} value="${esc(val)}" maxlength="${limit}" placeholder="${k==='kakaoChannel'?'https://pf.kakao.com/_iITuX':urls.includes(k)?'https://':hint}">`;
   return `<div class="field${compact?' half':''}"><label for="${id}">${esc(label)}${isEn?' · EN':''}${required?' <span aria-hidden="true">*</span>':''}</label>${input}</div>`;
 }
 function departmentInputs(lang){
@@ -141,7 +142,7 @@ function inputs(lang){
 function editor(index) {
   itemIndex=index;editing=true;
   const editingPost=isList()&&index>=0;
-  const hints={awards:'수상 정보와 작품을 올리면 연도·장르·수상 내역으로 찾을 수 있어요.',gallery:'학우가 공개에 동의한 작품과 작가 소개를 올려 주세요.',events:'한국 시간 기준이에요. 마감 시각을 비우면 해당 날짜의 자정 직전까지 접수해요.',stories:'행사 날짜와 사진, 현장의 이야기를 담아 주세요.',home:'슬로건은 학생회 소개에도 함께 반영돼요. 두 줄로 적으면 읽기 좋아요.',about:'학생회 소개글과 국별 소개, 네 가지 공약을 편집할 수 있어요.',links:'재학생 전시 신청 폼 주소를 비우면 신청 버튼이 숨겨져요.'};
+  const hints={awards:'수상 정보와 작품을 올리면 연도·장르·수상 내역으로 찾을 수 있어요.',gallery:'학우가 공개에 동의한 작품과 작가 소개를 올려 주세요.',events:'한국 시간 기준이에요. 마감 시각을 비우면 해당 날짜의 자정 직전까지 접수해요.',stories:'행사 날짜와 사진, 현장의 이야기를 담아 주세요.',home:'슬로건은 학생회 소개에도 함께 반영돼요. 두 줄로 적으면 읽기 좋아요.',about:'학생회 소개글과 국별 소개, 네 가지 공약을 편집할 수 있어요.',links:'카카오톡 채널, 공개 이메일, 재학생 전시 신청 폼은 비워 두면 해당 항목이 홈페이지에서 숨겨져요.'};
   page.innerHTML=heading(hints[kind],isList()&&data[kind].length?'<button type="button" class="secondary" id="back">목록으로</button>':'')+
     `<form id="edit" autocomplete="off" novalidate>
       <section class="sheet">
@@ -215,7 +216,11 @@ function ready(validate=true){
     if(!u||u.protocol!=='https:'||u.username||u.password)return invalid(control,'https://로 시작하는 공개 주소를 입력해 주세요.');
     if(k==='instagram'&&(!/^(www\.|m\.)?instagram\.com$/i.test(u.hostname)||!/^\/[a-z0-9_.]{1,30}\/?$/i.test(u.pathname)))
       return invalid(control,'인스타그램 프로필 주소를 입력해 주세요.');
+    if(k==='kakaoChannel'&&!/^https:\/\/pf\.kakao\.com\/[a-z0-9_-]+\/?$/i.test(control.value.trim()))
+      return invalid(control,'https://pf.kakao.com/_iITuX 형식의 카카오톡 채널 주소를 입력해 주세요.');
   }
+  if(kind==='links'&&readField('email')&&!/^[^\s@?#%]+@[^\s@?#%]+\.[^\s@?#%]+$/.test(readField('email')))
+    return invalid(el('#email'),'mailto: 없이 공개할 이메일 주소만 입력해 주세요.');
   for(const k of dates)if(el('#'+k)&&readField(k+'-time')&&!readField(k))return invalid(el('#'+k),'시각과 함께 날짜를 입력해 주세요.');
   if(kind==='events'){
     const {patch:x}=draft(),end=x.deadline||x.date;

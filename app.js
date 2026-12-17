@@ -40,6 +40,8 @@ const svg = (path,size=20) => `<svg aria-hidden="true" width="${size}" height="$
 const arrow = svg('<path d="M3 12h17m-7-7 7 7-7 7"/>');
 const external = svg('<path d="M5 19 18 6M7 6h11v11"/>',17);
 const camera = svg('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.6" r=".4"/>');
+const chat = svg('<path d="M21.5 10.8c0 4.4-4.3 7.8-9.5 7.8a12 12 0 0 1-2.5-.26L5 21l1.2-4.05C3.9 15.5 2.5 13.3 2.5 10.8 2.5 6.5 6.8 3 12 3s9.5 3.5 9.5 7.8Z"/><path d="M8 10.8h.05m3.93 0h.05m3.92 0H16" stroke-width="2.4"/>');
+const envelope = svg('<rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/>');
 const globe = svg('<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c-5.8 4-5.8 15 0 19M12 2.5c5.8 4 5.8 15 0 19"/>',17);
 const closeIcon = svg('<path d="m5 5 14 14m0-14L5 19"/>',24);
 const names = {
@@ -56,7 +58,15 @@ function insta(text) {
   if (url.protocol!=='https:' || !/^(www\.|m\.)?instagram\.com$/i.test(url.hostname) || url.username || url.password) return '';
   const handle=url.pathname.match(/^\/(?:_u\/)?@?([a-z0-9_.]{1,30})\/?$/i)?.[1];
   const caption=text || (handle ? '@'+handle : t('학생회 인스타그램','Council Instagram'));
-  return `<a class="insta" href="${escape(url.href)}" rel="noopener noreferrer" target="_blank">${camera} ${escape(caption)} ${external}<span class="sr">${t('새 창','New tab')}</span></a>`;
+  return openLink(url.href,camera+escape(caption),'contactLink');
+}
+function footerContacts(){
+  const kakao = /^https:\/\/pf\.kakao\.com\/[a-z0-9_-]+\/?$/i.test(data.kakaoChannel)
+    ? openLink(data.kakaoChannel,chat+t('카카오톡 채널','KakaoTalk Channel'),'contactLink') : '';
+  const address=escape(data.email);
+  const mail = /^[^\s@?#%]+@[^\s@?#%]+\.[^\s@?#%]+$/.test(data.email)
+    ? `<a class="contactLink" href="mailto:${address}">${envelope}<span class="sr">${t('이메일 보내기','Send email to')} </span>${address}</a>` : '';
+  return insta()+kakao+mail;
 }
 const openLink = (url,text,cls='button') => safe(url) ? `<a class="${cls}" href="${safe(url)}" target="_blank" rel="noopener noreferrer">${text}${external}<span class="sr">${t('새 창','New tab')}</span></a>` : '';
 const dateKST = ms => new Date(ms+32400000).toISOString().slice(0,10);
@@ -98,7 +108,7 @@ function chrome() {
   </div>`;
   q('#footer').innerHTML=`<div class="wrap foot"><a href="${hash('home')}" aria-label="${label('home')}">${img('logo-diary')}</a>
     <p>${t('중앙대학교 제16대 인문대학 학생회 운율','Unyul · 16th Student Council<br>College of Humanities, Chung-Ang University')}</p>
-    <div class="footLinks">${insta()}<a class="adminLink" href="./admin/">${t('관리자','Admin')}</a></div>
+    <div class="footLinks">${footerContacts()}<a class="adminLink" href="./admin/">${t('관리자','Admin')}</a></div>
   </div>`;
 }
 function toggleMenu(open) {
