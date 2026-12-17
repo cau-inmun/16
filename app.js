@@ -100,7 +100,6 @@ function chrome() {
     <p>${t('중앙대학교 제16대 인문대학 학생회 운율','Unyul · 16th Student Council<br>College of Humanities, Chung-Ang University')}</p>
     <div class="footLinks">${insta()}<a class="adminLink" href="./admin/">${t('관리자','Admin')}</a></div>
   </div>`;
-  q('#toggle').onclick=()=>toggleMenu(q('#toggle').getAttribute('aria-expanded')!=='true');
 }
 function toggleMenu(open) {
   const b=q('#toggle');
@@ -298,9 +297,17 @@ function detail(kind,id){
 dialog.onclose=()=>{clearReader?.();clearReader=null;dialog.replaceChildren();};
 dialog.onclick=ev=>{if(ev.target.closest('[data-close]')) dialog.close();};
 document.addEventListener('click',ev=>{
+  // Handle the toggle before replacing its icon, so this click cannot dismiss the menu.
+  const toggle=ev.target.closest('#toggle');
+  if(toggle){
+    const open=toggle.getAttribute('aria-expanded')!=='true';
+    toggleMenu(open);
+    if(open && ev.detail===0) q('#menu a').focus();
+    return;
+  }
+  if(q('#menu').classList.contains('open')) toggleMenu(false);
   const a=ev.target.closest('a');
   if (a?.classList.contains('skip')) {ev.preventDefault();main.focus();return;}
-  if(q('#menu').classList.contains('open')&&!ev.target.closest('#toggle')) toggleMenu(false);
   if (a?.getAttribute('href')?.startsWith('#') && a.hash===location.hash && !ev.ctrlKey && !ev.metaKey){ev.preventDefault();window.scrollTo(0,0);main.focus({preventScroll:true});}
   const btn=ev.target.closest('button');
   if(!btn) return;
