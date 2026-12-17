@@ -122,8 +122,7 @@ function cover(){
     <div class="dateline">
       <h1 id="motto">${lines(data.motto).replace(/(운율|each day\.)$/, '<em>$1</em>')}</h1>
       <div class="seasons" role="group" aria-label="${t('계절 그림 선택','Choose an illustration')}">
-        <span id="seasonText" aria-live="polite"></span>
-        ${seasons.map((s,i)=>`<button data-season="${i}" title="${t(...seasonsText[i])}" aria-label="${t(...seasonsText[i])}">${svg(drawings[i],22)}</button>`).join('')}
+        ${seasons.map((s,i)=>`<button data-season="${i}" aria-label="${t(...seasonsText[i])}">${svg(drawings[i],22)}</button>`).join('')}
       </div>
     </div>
     <div class="landscape">
@@ -136,7 +135,6 @@ function setSeason(index) {
   const name=seasons[index];
   q('.landscape').dataset.season=name;
   q('.scene').src=asset(name+'.webp');
-  q('#seasonText').textContent=t(...seasonsText[index]);
   document.querySelectorAll('.seasons button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
 }
 function empty(n,head,sub='') {

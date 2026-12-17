@@ -44,7 +44,6 @@ main{flex:1}
 #motto{font:inherit;line-height:1.18;letter-spacing:-.03em;transform:rotate(-.7deg);isolation:isolate}
 #motto:lang(en){font-size:.89em;letter-spacing:-.015em}
 .seasons{gap:3px;margin-left:auto}
-.seasons span{margin-right:10px;font-size:1.35rem}
 .seasons button{display:grid;place-items:center;width:40px;min-height:42px;position:relative}
 .seasons button:before{content:"";position:absolute;inset:3px 0 1px;border:1.75px solid transparent;border-radius:54% 47% 55% 45%;transform:rotate(-20deg)}
 .seasons button:hover:before{background:#456f9120}
@@ -79,7 +78,8 @@ h2 .illustration,.pageTitle .illustration{width:36px;height:36px;object-fit:cont
 .postcard b{display:block;font:700 clamp(1.7rem,2.85vw,2.25rem)/1.1 var(--hand);letter-spacing:-.045em}
 .postcard .more{margin-top:14px;white-space:nowrap}
 .puang{width:43%;max-height:187px;object-fit:contain;transform:rotate(-3deg)}
-.shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px;margin-top:62px}
+.shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;grid-auto-rows:1fr;gap:25px;margin-top:62px}
+.shortcuts a>span{align-self:stretch;min-width:0}
 .shortcuts a{display:flex;align-items:center;gap:18px;border:1px solid #b7cad7;position:relative;padding:29px 20px 24px;transition:background .16s ease;border-radius:3px 6px 2px 5px}
 .shortcuts a:before{width:68px;height:18px;top:-9px;transform:translateX(-50%) rotate(-3deg)}
 .shortcuts a:nth-child(2):before{background:#f8d88aae;transform:translateX(-50%) rotate(3deg)}
@@ -208,7 +208,6 @@ summary{cursor:pointer}
   .seasons button{width:33px;height:38px;min-height:38px}
   .seasons button:before{inset:3px 0}
   .seasons svg{width:19px}
-  .seasons span{display:none}
   .landscape{aspect-ratio:auto;height:clamp(205px,39vw,266px)}
   .scene{width:100%;height:auto}
   .spread,.columns{display:flex;flex-direction:column;gap:40px;margin-top:36px}
