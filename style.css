@@ -49,7 +49,7 @@ main{flex:1}
 .seasons button:hover:before{background:#456f9120}
 .seasons button[aria-pressed=true]:before{border-color:var(--ink);box-shadow:1px 1px 0 #324f796e}
 .landscape{position:relative;overflow:hidden;aspect-ratio:2400/664;border-radius:0 0 9px 5px;background:#dcecf9}
-.scene{position:absolute;left:0;bottom:0;width:100%;height:auto}
+.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom}
 #motto em{position:relative;font-style:normal}
 #motto em:before,#motto em:after{position:absolute;content:"";background:#ffdc75b8;bottom:12%;left:-6%;right:-6%;height:24%;z-index:-1;transform:rotate(-1.7deg);border-radius:49% 13% 25% 7%}
 #motto em:after{transform:rotate(2deg);height:14%;left:3%;right:-10%;bottom:8%;background:#ffda65a6}
@@ -252,7 +252,6 @@ summary{cursor:pointer}
   .seasons button:before{inset:3px 0}
   .seasons svg{width:19px}
   .landscape{aspect-ratio:auto;height:clamp(205px,39vw,266px)}
-  .scene{width:100%;height:auto}
   .spread,.columns{display:flex;flex-direction:column;gap:40px;margin-top:36px}
   .heading{padding-bottom:5px;gap:4px}
   .heading h2{font-size:1.75rem;gap:8px}
@@ -303,9 +302,6 @@ summary{cursor:pointer}
   .footLinks .contactLink svg:nth-of-type(2){display:none}
 }
 @media(max-width:525px){
-  .scene{width:142%;max-width:none;left:-11%;bottom:0}
-  .landscape[data-season="summer"] .scene{left:-13%}
-  .landscape[data-season="autumn"] .scene,.landscape[data-season="spring"] .scene{left:-20%;width:135%}
   .landscape[data-season="winter"]{background:#dcecf9}
   .dateline{font-size:clamp(1.1rem,5.35vw,1.38rem);padding-inline:4% 3%;gap:6px}
   .seasons button{width:31px}

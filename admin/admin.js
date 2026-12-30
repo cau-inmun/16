@@ -7,9 +7,9 @@ const word = (a,l='ko') => typeof a==='object'&&a ? (a[l] || a.ko || a.en || '')
 const equal = (a,b) => JSON.stringify(a)===JSON.stringify(b);
 const ref = (url,title) => '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+' ↗</a>';
 const pages = {
-  awards:['공모전 수상작',15,'수상작'], gallery:['재학생 전시',72,'작품'],
-  events:['사업 일정과 공지',20,'일정·공지'], stories:['사업 스케치',27,'스케치'],
-  home:['첫 화면',7], about:['학생회 소개',4], links:['연결 주소',3]
+  awards:['공모전 수상작','medal','수상작'], gallery:['재학생 전시','palette','작품'],
+  events:['사업 일정과 공지','calendar','일정·공지'], stories:['사업 스케치','camera','스케치'],
+  home:['첫 화면','diary'], about:['학생회 소개','community'], links:['연결 주소','website']
 };
 const lists = Object.keys(pages).slice(0,4);
 const fields = {
@@ -64,7 +64,7 @@ function navigate(next,mode='default',index=-1) {
 function navigation(){
   el('#nav').innerHTML=Object.entries(pages).map(([key,[title,n]])=>
     (key==='awards'?'<h2>게시물</h2>':key==='home'?'<h2>홈페이지</h2>':'')+
-    `<button type="button" data-section="${key}" ${key===kind?'aria-current="page"':''}><img width="26" height="26" src="../assets/icon-${n}.png" alt="">${title}${lists.includes(key)?'<span>'+data[key].length+'</span>':''}</button>`
+    `<button type="button" data-section="${key}" ${key===kind?'aria-current="page"':''}><img width="26" height="26" src="../assets/diary/${n}.svg" alt="">${title}${lists.includes(key)?'<span>'+data[key].length+'</span>':''}</button>`
   ).join('');
 }
 el('#nav').onclick=e=>{
@@ -78,7 +78,7 @@ function heading(subtitle,control=''){
 function list(){
   const a=data[kind],noun=pages[kind][2];
   page.innerHTML=heading('홈페이지에 게시한 글을 선택해 수정하거나 내릴 수 있어요.',`<button class="primary" id="new">＋ ${noun} 등록</button>`)+
-   (a.length?`<div class="sheet"><label class="search"><img src="../assets/icon-13.png" alt="" width="25"><input type="search" id="filter" placeholder="제목이나 작가명으로 찾기" aria-label="게시물 검색"></label><div id="results"></div></div>`:
+   (a.length?`<div class="sheet"><label class="search"><img src="../assets/diary/search.svg" alt="" width="25"><input type="search" id="filter" placeholder="제목이나 작가명으로 찾기" aria-label="게시물 검색"></label><div id="results"></div></div>`:
     '<p class="sheet empty">아직 게시된 글이 없습니다.</p>');
   el('#new').onclick=()=>navigate(kind,'edit');
   if(!a.length)return;

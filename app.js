@@ -35,15 +35,18 @@ const safe = path => {
 };
 const asset = name => 'assets/' + name;
 const img = (name,cls='',alt='') => `<img class="${cls}" src="${asset(name+'.png')}" alt="${escape(alt)}" draggable="false">`;
-const icon = (n,cls='illustration') => img('icon-'+n,cls);
+const icon = (name,cls='illustration') => `<img class="${cls}" src="${asset('diary/'+name+'.svg')}" alt="" draggable="false">`;
+// Keep the existing department IDs in student council content.
+const departmentArt = {42:'community',18:'culture',16:'welfare',36:'books',27:'camera',70:'finance'};
 const svg = (path,size=20) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
-const arrow = svg('<path d="M3 12h17m-7-7 7 7-7 7"/>');
-const external = svg('<path d="M5 19 18 6M7 6h11v11"/>',17);
-const camera = svg('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.6" r=".4"/>');
-const chat = svg('<path d="M21.5 10.8c0 4.4-4.3 7.8-9.5 7.8a12 12 0 0 1-2.5-.26L5 21l1.2-4.05C3.9 15.5 2.5 13.3 2.5 10.8 2.5 6.5 6.8 3 12 3s9.5 3.5 9.5 7.8Z"/><path d="M8 10.8h.05m3.93 0h.05m3.92 0H16" stroke-width="2.4"/>');
-const envelope = svg('<rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/>');
-const globe = svg('<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c-5.8 4-5.8 15 0 19M12 2.5c5.8 4 5.8 15 0 19"/>',17);
-const closeIcon = svg('<path d="m5 5 14 14m0-14L5 19"/>',24);
+const arrow = svg('<path d="M2.5 12.4Q10 11.5 21 12m-7.6-7q4.8 4.7 7.6 7-4 2.7-7.1 7"/>');
+const external = svg('<path d="M4.3 19.7Q10 12 19 5M8.4 5.2Q15 4.6 19 5l.2 10.2"/>',17);
+const camera = svg('<path d="M8 3Q3 2.6 3 8l.2 8Q3 21 8 21l8-.1q5 0 5-5L20.8 8q0-5-5-5Z"/><path d="M16.1 12.1c0-5.8-8.6-5.4-8.3.1.2 5.5 8.5 5.4 8.3-.1Z"/><path d="M17.2 6.8h.1" stroke-width="2.5"/>');
+const chat = svg('<path d="M5.6 16.5C-1 12 3 2.4 12.5 3c11.6.4 12.2 15.7-2.2 15.1L4.7 21Z"/><path d="M8 10.7h.1m3.9.3h.1m3.8-.3h.1" stroke-width="2.6"/>');
+const envelope = svg('<path d="M4.3 5Q14 4 20 4.7q2 .2 1.7 2.5l.2 10.2q0 2.4-2.7 2L5 19.7q-3 .2-2.8-3L2 7.6Q2 5 4.3 5ZM3 6l8.1 7q1 1 2.1 0l7.9-7M3 18l5.4-5.6M21 18l-5.6-5.7"/>');
+const globe = svg('<path d="M12 2.4C-.5 2-1.3 21 12 21.6c12.8.2 12.6-19.5 0-19.2ZM2.7 11.9q10 .7 18.8-.2M12 2.4C6.4 6.7 6.7 17 12 21.6c5.5-4.7 5.5-15.4 0-19.2Z"/>',17);
+const closeIcon = svg('<path d="M5 4.9Q11 12 19.2 19M19 5.3Q10.5 12.1 5 19.1"/>',24);
+const menuIcon = svg('<path d="M3 6.3Q11 5.6 21 6M3 12.1l17.7-.2M3.2 18q8.6.5 17.7-.2"/>',25);
 const names = {
   home:['홈','Home'],events:['사업 일정','Schedule'],stories:['사업 스케치','Recaps'],
   awards:['공모전 수상작','Award winners'],gallery:['재학생 전시','Student gallery'],about:['학생회 소개','About us']
@@ -103,7 +106,7 @@ function chrome() {
     <nav id="menu" aria-label="${t('주 메뉴','Main menu')}">${sections.map(s=>`<a href="${hash(s)}"${s===page?' aria-current="page"':''}>${label(s)}</a>`).join('')}</nav>
     <div class="tools">
       <a id="language" href="${hash(page,t('en','ko'))}" hreflang="${t('en','ko')}" aria-label="${t('View in English','한국어로 보기')}">${globe}${t('EN','한국어')}</a>
-      <button id="toggle" aria-controls="menu" aria-expanded="false" aria-label="${t('메뉴','Menu')}">${svg('<path d="M3 6h18M3 12h18M3 18h18"/>',25)}</button>
+      <button id="toggle" aria-controls="menu" aria-expanded="false" aria-label="${t('메뉴','Menu')}">${menuIcon}</button>
     </div>
   </div>`;
   q('#footer').innerHTML=`<div class="wrap foot"><a href="${hash('home')}" aria-label="${label('home')}">${img('logo-diary')}</a>
@@ -115,15 +118,15 @@ function toggleMenu(open) {
   const b=q('#toggle');
   b.setAttribute('aria-expanded',String(open));
   q('#menu').classList.toggle('open',open);
-  b.innerHTML=open?closeIcon:svg('<path d="M3 6h18M3 12h18M3 18h18"/>',25);
+  b.innerHTML=open?closeIcon:menuIcon;
 }
 const seasons=['spring','summer','autumn','winter'];
 const seasonsText=[['봄','Spring'],['여름','Summer'],['가을','Autumn'],['겨울','Winter']];
 const drawings=[
- '<g fill="#f7b9cd" stroke="#753f59" stroke-width="1.2"><path d="M12 6C6-1 2 8 7 10c-9 0-4 10 1 6-2 9 10 7 7 0 6 5 12-5 2-6 7-3 0-11-5-4Z"/><circle cx="12" cy="12" r="2.5" fill="#ffdf8a"/></g>',
- '<g stroke="#996028"><circle cx="12" cy="12" r="5.6" fill="#ffda6a"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6M18.4 18.4 20 20M4 20l1.6-1.6M18.4 5.6 20 4"/></g>',
- '<g stroke="#925234" stroke-width="1.4"><path fill="#eea661" d="M4 19C-1 5 14 7 19 2c3 10-2 21-15 17Z"/><path d="M2 22 15 9M9 15v-4m0 4h5"/></g>',
- '<path stroke="#397197" d="M12 1v22M8.7 3.2 12 6.5l3.3-3.3M8.7 20.8l3.3-3.3 3.3 3.3M2.5 6.5l19 11M2.5 17.5l19-11M3 10l4-1-1-4M21 14l-4 1 1 4M3 14l4 1-1 4M21 10l-4-1 1-4"/>'
+ '<g stroke="#294568" stroke-width="1.4"><path fill="#f7afbf" d="M8 9C5 2 15-1 16 7c6-4 9 5 2 7 5 6-4 10-7 4-4 6-12-1-5-5-7-2-2-10 2-4Z"/><circle cx="12" cy="12" r="2.7" fill="#ffce69"/></g>',
+ '<g stroke="#a05c32" stroke-width="1.6"><path d="M11 1.6l.3 2.4m7.6.2L17 6.3m5 4.3-2 .4m.2 7.5-2.3-1.7M13 22l-.2-2.3M5 20l1.7-2.4M1.6 13l2.7-.2M3.8 5l2 1.5"/><path d="M11.7 6.1c8.1-.6 8.3 11.3.8 11.8C4.2 18.4 4 6.7 11.7 6.1Z" fill="#ffce69"/><path d="M8.7 11q.5-1.6 2.2-2" stroke="#fff7df"/></g>',
+ '<g stroke="#80462f" stroke-width="1.5"><path d="M5 17 2 12l5 .7L5 5l5.5 3L15 1l1.2 8 5.7-2.2-4.3 7.4 3.6 1.2Q16 21 7 18Z" fill="#f39960"/><path d="M3 22Q9 17 13 10m-4 6-.5-4m.8 4 5-1"/></g>',
+ '<g stroke="#294568" stroke-width="1.4"><path d="M4 15Q4 6 13 6q6 0 7 9" fill="#9ad2eb"/><circle fill="#fff7df" cx="12.7" cy="4.5" r="2.7"/><path d="M9 14q-.1-3 1.2-5m4.9 5-.5-4"/><path d="M4 15q8-.9 16-.1 2 0 1.3 4.5-.3 1.6-2.6 1.2Q11 20 4 21q-3 .2-1.6-5Z" fill="#fff7df"/></g>'
 ];
 function cover(){
   return `<section class="diary" aria-labelledby="motto">
@@ -135,7 +138,7 @@ function cover(){
       </div>
     </div>
     <div class="landscape">
-      <img class="scene" alt="" src="${asset(seasons[season]+'.webp')}" fetchpriority="high">
+      <img class="scene" alt="" src="${asset('diary/'+seasons[season]+'.svg')}" fetchpriority="high">
     </div>
   </section>`;
 }
@@ -143,11 +146,11 @@ function setSeason(index) {
   season=index;
   const name=seasons[index];
   q('.landscape').dataset.season=name;
-  q('.scene').src=asset(name+'.webp');
+  q('.scene').src=asset('diary/'+name+'.svg');
   document.querySelectorAll('.seasons button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
 }
 function empty(n,head,sub='') {
-  return `<div class="empty">${img('emoji-'+n)}<div><strong>${head}</strong>${sub?`<p>${sub}</p>`:''}</div></div>`;
+  return `<div class="empty">${icon('empty-'+n,'')}<div><strong>${head}</strong>${sub?`<p>${sub}</p>`:''}</div></div>`;
 }
 function eventRow(e,home=false) {
   const s=state(e);
@@ -163,9 +166,9 @@ function home() {
   main.innerHTML=`<div class="wrap home">${cover()}
   <div class="spread">
     <section class="deadlines"><div class="heading">
-      <h2>${icon(20)}${txt(data.deadlinesTitle)}</h2>
+      <h2>${icon('calendar')}${txt(data.deadlinesTitle)}</h2>
       <a class="more" href="${hash('events')}">${t('전체 일정','Schedule')} ${arrow}</a></div>
-      <div class="lined">${soon.length?`<ul>${soon.map(e=>eventRow(e,true)).join('')}</ul>`:empty(35,t('지금은 마감이 가까운 사업이 없습니다.','No upcoming deadlines.'),t('새 일정은 이곳에서 안내해 드립니다.','New dates will appear here.'))}</div>
+      <div class="lined">${soon.length?`<ul>${soon.map(e=>eventRow(e,true)).join('')}</ul>`:empty('deadlines',t('지금은 마감이 가까운 사업이 없습니다.','No upcoming deadlines.'),t('새 일정은 이곳에서 안내해 드립니다.','New dates will appear here.'))}</div>
     </section>
     <a class="postcard" href="${hash('about')}">
       <span><b>${lines(data.greeting)}</b>
@@ -174,7 +177,7 @@ function home() {
     </a>
   </div>
   <nav class="shortcuts" aria-label="${t('기록과 작품','Stories and works')}">
-  ${[['stories',27],['awards',15],['gallery',72]].map(([k,i])=>`<a href="${hash(k)}">${icon(i)}<span><b>${label(k)}</b><small>${lines(data[k+'Text'])}</small></span>${arrow}</a>`).join('')}
+  ${[['stories','camera'],['awards','medal'],['gallery','palette']].map(([k,i])=>`<a href="${hash(k)}">${icon(i)}<span><b>${label(k)}</b><small>${lines(data[k+'Text'])}</small></span>${arrow}</a>`).join('')}
   </nav></div>`;
   setSeason(season);
 }
@@ -183,7 +186,7 @@ function head(n,h,desc='') {
   <h1>${icon(n)}${h}</h1></div>${desc?`<p>${desc}</p>`:''}</div>`;
 }
 function schedule() {
-  main.innerHTML=`<div class="wrap inner">${head(20,t('사업 일정과 공지','Schedule and notices'),t('신청 마감일과 행사일을 달력에서 확인할 수 있습니다.','Select a date to see deadlines and events.'))}
+  main.innerHTML=`<div class="wrap inner">${head('calendar',t('사업 일정과 공지','Schedule and notices'),t('신청 마감일과 행사일을 달력에서 확인할 수 있습니다.','Select a date to see deadlines and events.'))}
   <div class="columns"><section id="listing">
    <div class="filters" role="group" aria-label="${t('진행 상태','Status')}">${['all','active','soon','notice','closed'].map(s=>`<button data-status="${s}">${stateLabel(s)}</button>`).join('')}</div>
    <div id="events" aria-live="polite"></div>
@@ -193,7 +196,7 @@ function schedule() {
   const update=()=>{
     document.querySelectorAll('[data-status]').forEach(b=>b.setAttribute('aria-pressed',String(status===b.dataset.status)));
     const items=events().filter(e=>(status==='all'||state(e)===status)&&(!selected||dates(e).includes(selected)));
-    q('#events').innerHTML=(selected?`<h2 class="selected">${fmt(selected,true)}</h2>`:'')+(items.length?`<ul>${items.map(e=>eventRow(e)).join('')}</ul>`:empty(15,selected?t('이날은 등록된 일정이 없습니다.','No events on this date.'):t('등록된 일정이나 공지가 없습니다.','No events or notices to show.'),insta(t('학생회 인스타그램','Council Instagram'))));
+    q('#events').innerHTML=(selected?`<h2 class="selected">${fmt(selected,true)}</h2>`:'')+(items.length?`<ul>${items.map(e=>eventRow(e)).join('')}</ul>`:empty('events',selected?t('이날은 등록된 일정이 없습니다.','No events on this date.'):t('등록된 일정이나 공지가 없습니다.','No events or notices to show.'),insta(t('학생회 인스타그램','Council Instagram'))));
   };
   q('.filters').onclick=ev=>{
     const b=ev.target.closest('button');
@@ -212,8 +215,8 @@ function card(x,kind){
 }
 function stories(){
   const list = data.stories.slice().sort((a,b)=>timeKST(b.date)-timeKST(a.date));
-  main.innerHTML=`<div class="wrap inner">${head(27,label(page),t('마친 사업의 모습을 사진과 글로 기록합니다.','A record of past events in words and photos.'))}
-  ${list.length?`<ul>${list.map(x=>card(x,page)).join('')}</ul>`:empty(29,t('아직 등록된 사업 스케치가 없습니다.','No recaps have been posted.'),`<a class="more" href="${hash('events')}">${t('사업 일정 보기','View schedule')} ${arrow}</a>`)}</div>`;
+  main.innerHTML=`<div class="wrap inner">${head('camera',label(page),t('마친 사업의 모습을 사진과 글로 기록합니다.','A record of past events in words and photos.'))}
+  ${list.length?`<ul>${list.map(x=>card(x,page)).join('')}</ul>`:empty('stories',t('아직 등록된 사업 스케치가 없습니다.','No recaps have been posted.'),`<a class="more" href="${hash('events')}">${t('사업 일정 보기','View schedule')} ${arrow}</a>`)}</div>`;
 }
 function library(){
   const gallery=page==='gallery';
@@ -221,9 +224,9 @@ function library(){
   const fields=gallery?[]:[['year',t('연도','Year')],['genre',t('장르','Genre')],['prize',t('상','Prize')]];
   const desc=gallery?t('재학생이 보내 주신 작품을 홍보편집국에서 확인한 뒤 소개합니다.','Student submissions are reviewed by the editorial team before publication.'):t('역대 공모전과 대회에서 수상한 작품을 소개합니다.','Explore award-winning works from past competitions.');
   main.innerHTML=`<div class="wrap inner">
-    ${head(gallery?72:15,label(page),desc)}
+    ${head(gallery?'palette':'medal',label(page),desc)}
     <form class="catalog ${gallery?'gallery':''}" role="search">
-    <label class="search">${icon(13)}<input type="search" id="term" aria-label="${t('작품 제목 또는 작가 이름','Title or author')}" placeholder="${t('작품 제목 또는 작가 이름','Title or author')}" maxlength="120"></label>
+    <label class="search">${icon('search')}<input type="search" id="term" aria-label="${t('작품 제목 또는 작가 이름','Title or author')}" placeholder="${t('작품 제목 또는 작가 이름','Title or author')}" maxlength="120"></label>
     ${fields.map(([key,name])=>`<select id="${key}" aria-label="${name}"><option value="">${name} ${t('전체','· All')}</option>
        ${[...new Set(list.map(x=>value(x[key])).filter(Boolean))].map(v=>`<option>${escape(v)}</option>`).join('')}</select>`).join('')}
     <button type="reset">${t('초기화','Reset')}</button></form>
@@ -236,9 +239,9 @@ function library(){
      [x.title,x.author].some(k=>[value(k),k?.ko,k?.en].some(s=>normalize(s).includes(term))));
     q('#total').textContent=list.length?t('총 '+hits.length+'편',hits.length+(hits.length===1?' work':' works')):'';
     q('#works').innerHTML=hits.length?`<ul>${hits.map(x=>card(x,page)).join('')}</ul>`:
-      list.length?empty(5,t('검색 결과가 없습니다.','No matches.'),t('검색어나 선택한 조건을 바꿔 보세요.','Try a different search or filter.')):
-      gallery?empty(40,t('아직 전시 중인 작품이 없습니다.','There are no works on display yet.'),t('작품을 보내 주신 학우가 공개에 동의한 내용만 소개합니다.','We only feature material approved for display by its creator.')):
-      empty(12,t('아직 등록된 수상작이 없습니다.','No award winners have been posted.'),t('공개 동의를 받은 작품부터 차례로 소개합니다.','We will publish works as we receive permission.'));
+      list.length?empty('search',t('검색 결과가 없습니다.','No matches.'),t('검색어나 선택한 조건을 바꿔 보세요.','Try a different search or filter.')):
+      gallery?empty('gallery',t('아직 전시 중인 작품이 없습니다.','There are no works on display yet.'),t('작품을 보내 주신 학우가 공개에 동의한 내용만 소개합니다.','We only feature material approved for display by its creator.')):
+      empty('awards',t('아직 등록된 수상작이 없습니다.','No award winners have been posted.'),t('공개 동의를 받은 작품부터 차례로 소개합니다.','We will publish works as we receive permission.'));
   }
   const form=q('.catalog');
   form.onsubmit=ev=>{ev.preventDefault();filter();};
@@ -251,7 +254,7 @@ function organization(){
   const branches=data.departments.map(d=>{
     const director=value(d.director).trim();
     return `<li class="bureau">
-      ${Number.isInteger(d.icon)?icon(d.icon):''}
+      ${Number.isInteger(d.icon)?icon(departmentArt[d.icon] || 'diary'):''}
       <div><h5><span>${txt(d.title)}</span></h5>
       ${director?`<p class="director">${t('국장','Director')} ${escape(director)}</p>`:''}
       <p>${lines(d.body)}</p></div>
@@ -267,7 +270,7 @@ function organization(){
   </section>`;
 }
 function about(){
-  main.innerHTML=`<div class="wrap inner about">${head(7,label(page))}
+  main.innerHTML=`<div class="wrap inner about">${head('diary',label(page))}
   <div class="aboutHero">
     ${img('humanities','portrait')}
     <div><h2>${lines(data.motto)}</h2>
@@ -277,7 +280,7 @@ function about(){
   </div>
   ${organization()}
   <h2 class="aboutTitle">${t('운율의 공약','Our pledges')}</h2>
-  <ol class="pledges">${data.pledges.map((p,i)=>`<li>${icon([7,36,3,4][i]||7)}<div><h3>${txt(p.title)}</h3><p>${lines(p.body)}</p></div></li>`).join('')}</ol>
+  <ol class="pledges">${data.pledges.map((p,i)=>`<li>${icon(['community','books','website','bell'][i]||'diary')}<div><h3>${txt(p.title)}</h3><p>${lines(p.body)}</p></div></li>`).join('')}</ol>
   </div>`;
 }
 function detail(kind,id){
