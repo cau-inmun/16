@@ -184,6 +184,737 @@
       "allowDownload": false
     }
   ],
+  "academic": [
+    {
+      "title": {
+        "ko": "2027년 1학기 전공개방모집 희망전공 신청 및 정정",
+        "en": "Open major applications and changes, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2026-12-01",
+      "to": "2027-01-04"
+    },
+    {
+      "title": {
+        "ko": "2026년 겨울방학",
+        "en": "2026 winter break"
+      },
+      "type": "academic",
+      "from": "2026-12-22",
+      "to": "2027-02-28"
+    },
+    {
+      "title": {
+        "ko": "2026년 동계 계절학기",
+        "en": "2026 winter session"
+      },
+      "type": "academic",
+      "from": "2026-12-23",
+      "to": "2027-01-15"
+    },
+    {
+      "title": {
+        "ko": "2026년 2학기 성적조회",
+        "en": "Grade viewing, semester 2, 2026"
+      },
+      "type": "academic",
+      "from": "2026-12-29",
+      "to": "2027-01-03"
+    },
+    {
+      "title": {
+        "ko": "2026년 2학기 성적정정",
+        "en": "Grade corrections, semester 2, 2026"
+      },
+      "type": "academic",
+      "from": "2026-12-31",
+      "to": "2027-01-03"
+    },
+    {
+      "title": {
+        "ko": "신정",
+        "en": "New Year’s Day"
+      },
+      "type": "holiday",
+      "from": "2027-01-01",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2026학년도 2학기 성적확정(보관성적 이관일)",
+        "en": "Final grades recorded, semester 2, 2026"
+      },
+      "type": "academic",
+      "from": "2027-01-04",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 재입학 원서접수",
+        "en": "Readmission applications, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-01-04",
+      "to": "2027-01-08"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 전과(부) 원서접수",
+        "en": "Applications to change department, 2027"
+      },
+      "type": "academic",
+      "from": "2027-01-08",
+      "to": "2027-01-11"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 복학신청",
+        "en": "Applications to return from leave, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-01-21",
+      "to": "2027-01-28"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 휴학신청",
+        "en": "Leave of absence applications, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-01-21",
+      "to": "2027-03-29"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 수강신청 장바구니 담기",
+        "en": "Course registration wish list, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-02-02",
+      "to": "2027-02-04"
+    },
+    {
+      "title": {
+        "ko": "설날",
+        "en": "Seollal (Lunar New Year)"
+      },
+      "type": "holiday",
+      "from": "2027-02-06",
+      "to": "2027-02-09"
+    },
+    {
+      "title": {
+        "ko": "2027년 2월 학위수여식 (졸업기준일: 2월 15일)",
+        "en": "February 2027 commencement (official graduation date: February 15)"
+      },
+      "type": "academic",
+      "from": "2027-02-15",
+      "to": "2027-02-19"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 수강신청",
+        "en": "Course registration, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-02-17",
+      "to": "2027-02-19"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 재학생 등록",
+        "en": "Tuition payment for enrolled students, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-02-19",
+      "to": "2027-02-24"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 신·편입학자 수강신청",
+        "en": "Course registration for new and transfer students, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-02-26",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "삼일절",
+        "en": "Independence Movement Day"
+      },
+      "type": "holiday",
+      "from": "2027-03-01",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 개시일",
+        "en": "Semester 1, 2027 begins"
+      },
+      "type": "academic",
+      "from": "2027-03-01",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 개강일",
+        "en": "First day of classes, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-03-02",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 수강신청 정정",
+        "en": "Course add/drop, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-03-02",
+      "to": "2027-03-08"
+    },
+    {
+      "title": {
+        "ko": "유연학기 Term 1(8주)",
+        "en": "Flexible Term 1 (8 weeks)"
+      },
+      "type": "academic",
+      "from": "2027-03-02",
+      "to": "2027-04-26"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 수강과목 취소(4주차)",
+        "en": "Course withdrawal (week 4), semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-03-23",
+      "to": "2027-03-29"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 강의 Feedback 실시",
+        "en": "Midterm course feedback, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-03-23",
+      "to": "2027-04-05"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 중간시험(8주차)",
+        "en": "Midterm exams (week 8), semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-04-20",
+      "to": "2027-04-26"
+    },
+    {
+      "title": {
+        "ko": "유연학기 Term 2(8주)",
+        "en": "Flexible Term 2 (8 weeks)"
+      },
+      "type": "academic",
+      "from": "2027-04-27",
+      "to": "2027-06-21"
+    },
+    {
+      "title": {
+        "ko": "노동절",
+        "en": "Labor Day"
+      },
+      "type": "holiday",
+      "from": "2027-05-01",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "대체휴일(노동절)",
+        "en": "Substitute holiday (Labor Day)"
+      },
+      "type": "holiday",
+      "from": "2027-05-03",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027학년도 하계 계절학기 시행 공지",
+        "en": "2027 summer session announcement"
+      },
+      "type": "academic",
+      "from": "2027-05-04",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "어린이날",
+        "en": "Children’s Day"
+      },
+      "type": "holiday",
+      "from": "2027-05-05",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "졸업논문 제출",
+        "en": "Graduation thesis submission"
+      },
+      "type": "academic",
+      "from": "2027-05-10",
+      "to": "2027-05-14"
+    },
+    {
+      "title": {
+        "ko": "부처님 오신 날",
+        "en": "Buddha’s Birthday"
+      },
+      "type": "holiday",
+      "from": "2027-05-13",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 다전공 신청(복수,융합,연계,자기설계,부전공)",
+        "en": "Additional major applications (double, convergence, interdisciplinary, self-designed, minor), semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-05-17",
+      "to": "2027-05-28"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 강의평가 실시",
+        "en": "Course evaluations, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-06-01",
+      "to": "2027-06-28"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 전공개방모집 희망전공 신청 및 정정",
+        "en": "Open major applications and changes, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-06-01",
+      "to": "2027-07-05"
+    },
+    {
+      "title": {
+        "ko": "현충일",
+        "en": "Memorial Day"
+      },
+      "type": "holiday",
+      "from": "2027-06-06",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 기말시험(16주차)",
+        "en": "Final exams (week 16), semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-06-15",
+      "to": "2027-06-21"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 성적입력",
+        "en": "Grade entry by instructors, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-06-15",
+      "to": "2027-06-28"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 여름방학",
+        "en": "2027 summer break"
+      },
+      "type": "academic",
+      "from": "2027-06-22",
+      "to": "2027-08-31"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 하계 계절학기",
+        "en": "2027 summer session"
+      },
+      "type": "academic",
+      "from": "2027-06-23",
+      "to": "2027-07-14"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 성적조회",
+        "en": "Grade viewing, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-06-29",
+      "to": "2027-07-04"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 성적정정",
+        "en": "Grade corrections, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-07-01",
+      "to": "2027-07-04"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 재입학 원서 접수",
+        "en": "Readmission applications, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-07-01",
+      "to": "2027-07-07"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 1학기 성적확정(보관성적이관)",
+        "en": "Final grades recorded, semester 1, 2027"
+      },
+      "type": "academic",
+      "from": "2027-07-05",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "제헌절",
+        "en": "Constitution Day"
+      },
+      "type": "holiday",
+      "from": "2027-07-17",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "대체휴일(제헌절)",
+        "en": "Substitute holiday (Constitution Day)"
+      },
+      "type": "holiday",
+      "from": "2027-07-19",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 복학신청",
+        "en": "Applications to return from leave, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-07-21",
+      "to": "2027-07-27"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 휴학신청",
+        "en": "Leave of absence applications, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-07-21",
+      "to": "2027-09-28"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 수강신청 바구니",
+        "en": "Course registration wish list, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-07-29",
+      "to": "2027-08-02"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 수강신청",
+        "en": "Course registration, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-08-10",
+      "to": "2027-08-12"
+    },
+    {
+      "title": {
+        "ko": "광복절",
+        "en": "Liberation Day"
+      },
+      "type": "holiday",
+      "from": "2027-08-15",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "대체휴일(광복절)",
+        "en": "Substitute holiday (Liberation Day)"
+      },
+      "type": "holiday",
+      "from": "2027-08-16",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027년 8월 졸업기준일",
+        "en": "August 2027 official graduation date"
+      },
+      "type": "academic",
+      "from": "2027-08-20",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 재학생 등록",
+        "en": "Tuition payment for enrolled students, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-08-24",
+      "to": "2027-08-27"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 신·편입학자 수강신청",
+        "en": "Course registration for new and transfer students, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-08-30",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 개시일 및 개강일",
+        "en": "Semester 2, 2027 begins; first day of classes"
+      },
+      "type": "academic",
+      "from": "2027-09-01",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 수강신청 정정",
+        "en": "Course add/drop, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-09-01",
+      "to": "2027-09-07"
+    },
+    {
+      "title": {
+        "ko": "유연학기 Term 3(8주)",
+        "en": "Flexible Term 3 (8 weeks)"
+      },
+      "type": "academic",
+      "from": "2027-09-01",
+      "to": "2027-10-26"
+    },
+    {
+      "title": {
+        "ko": "추석",
+        "en": "Chuseok"
+      },
+      "type": "holiday",
+      "from": "2027-09-14",
+      "to": "2027-09-16"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 수강과목 취소(4주차)",
+        "en": "Course withdrawal (week 4), semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-09-22",
+      "to": "2027-09-28"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 강의 Feedback 실시",
+        "en": "Midterm course feedback, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-09-22",
+      "to": "2027-10-05"
+    },
+    {
+      "title": {
+        "ko": "개천절",
+        "en": "National Foundation Day"
+      },
+      "type": "holiday",
+      "from": "2027-10-03",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "대체휴일(개천절)",
+        "en": "Substitute holiday (National Foundation Day)"
+      },
+      "type": "holiday",
+      "from": "2027-10-04",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "한글날",
+        "en": "Hangeul Day"
+      },
+      "type": "holiday",
+      "from": "2027-10-09",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "대체휴일(한글날)",
+        "en": "Substitute holiday (Hangeul Day)"
+      },
+      "type": "holiday",
+      "from": "2027-10-11",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "개교111주년",
+        "en": "111th anniversary of the university"
+      },
+      "type": "academic",
+      "from": "2027-10-17",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 중간시험(8주차)",
+        "en": "Midterm exams (week 8), semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-10-20",
+      "to": "2027-10-26"
+    },
+    {
+      "title": {
+        "ko": "유연학기 Term 4(8주)",
+        "en": "Flexible Term 4 (8 weeks)"
+      },
+      "type": "academic",
+      "from": "2027-10-27",
+      "to": "2027-12-21"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 동계 계절학기 시행 공지",
+        "en": "2027 winter session announcement"
+      },
+      "type": "academic",
+      "from": "2027-11-01",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "졸업논문 제출",
+        "en": "Graduation thesis submission"
+      },
+      "type": "academic",
+      "from": "2027-11-08",
+      "to": "2027-11-12"
+    },
+    {
+      "title": {
+        "ko": "2028학년도 1학기 다전공 신청(복수,융합,연계,자기설계,부전공)",
+        "en": "Additional major applications (double, convergence, interdisciplinary, self-designed, minor), semester 1, 2028"
+      },
+      "type": "academic",
+      "from": "2027-11-15",
+      "to": "2027-11-26"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 강의평가 실시",
+        "en": "Course evaluations, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-12-01",
+      "to": "2027-12-28"
+    },
+    {
+      "title": {
+        "ko": "2028학년도 1학기 전공개방모집 희망전공 신청 및 정정",
+        "en": "Open major applications and changes, semester 1, 2028"
+      },
+      "type": "academic",
+      "from": "2027-12-01",
+      "to": "2028-01-03"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 기말시험(16주차)",
+        "en": "Final exams (week 16), semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-12-15",
+      "to": "2027-12-21"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 성적입력",
+        "en": "Grade entry by instructors, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-12-15",
+      "to": "2027-12-28"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 겨울방학",
+        "en": "2027 winter break"
+      },
+      "type": "academic",
+      "from": "2027-12-22",
+      "to": "2028-02-29"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 성적조회",
+        "en": "Grade viewing, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-12-23",
+      "to": "2028-01-02"
+    },
+    {
+      "title": {
+        "ko": "2027학년도 동계 계절학기",
+        "en": "2027 winter session"
+      },
+      "type": "academic",
+      "from": "2027-12-23",
+      "to": "2028-01-14"
+    },
+    {
+      "title": {
+        "ko": "성탄절",
+        "en": "Christmas Day"
+      },
+      "type": "holiday",
+      "from": "2027-12-25",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "대체휴일(성탄절)",
+        "en": "Substitute holiday (Christmas Day)"
+      },
+      "type": "holiday",
+      "from": "2027-12-27",
+      "to": ""
+    },
+    {
+      "title": {
+        "ko": "2027학년도 2학기 성적정정",
+        "en": "Grade corrections, semester 2, 2027"
+      },
+      "type": "academic",
+      "from": "2027-12-30",
+      "to": "2028-01-02"
+    }
+  ],
   "stories": [],
   "awards": [],
   "gallery": []

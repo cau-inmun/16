@@ -8,20 +8,21 @@ const equal = (a,b) => JSON.stringify(a)===JSON.stringify(b);
 const ref = (url,title) => '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+' ↗</a>';
 const pages = {
   awards:['공모전 수상작','medal','수상작'], gallery:['재학생 전시','palette','작품'],
-  events:['사업 일정과 공지','calendar','일정·공지'], stories:['사업 스케치','camera','스케치'],
+  events:['사업 일정과 공지','calendar','일정·공지'], academic:['학사 일정','books','학사 일정'], stories:['사업 스케치','camera','스케치'],
   home:['첫 화면','diary'], about:['학생회 소개','community'], links:['연결 주소','website']
 };
-const lists = Object.keys(pages).slice(0,4);
+const lists = Object.keys(pages).slice(0,5);
 const fields = {
   title:'제목', year:'연도', genre:'장르', contest:'공모전·대회명', prize:'수상 내역', author:'작가명', bio:'작가 소개', body:'본문',
-  eligibility:'참여 대상', place:'장소', contact:'문의처', start:'신청 시작', deadline:'신청 마감', date:'행사일', form:'신청 링크', link:'관련 자료 링크',
+  eligibility:'참여 대상', place:'장소', contact:'문의처', start:'신청 시작', deadline:'신청 마감', date:'행사일', dates:'행사일', type:'구분', from:'시작일', to:'종료일', form:'신청 링크', link:'관련 자료 링크',
   motto:'슬로건',greeting:'인사말',deadlinesTitle:'마감 안내 제목',storiesText:'사업 스케치 안내',awardsText:'수상작 안내',galleryText:'재학생 전시 안내',
   intro:'학생회 소개글', instagram:'학생회 인스타그램', kakaoChannel:'카카오톡 채널', email:'학생회 공개 이메일', exhibitionForm:'재학생 전시 신청 폼'
 };
 const groups = {
   awards:['title','year','genre','contest','prize','author','bio','body','link'],
   gallery:['title','year','genre','author','bio','body','link'],
-  events:['title','start','deadline','date','place','eligibility','contact','body','form','link'],
+  events:['title','start','deadline','dates','place','eligibility','contact','body','form','link'],
+  academic:['title','type','from','to'],
   stories:['title','date','body','link'],
   home:['motto','greeting','deadlinesTitle','storiesText','awardsText','galleryText'],
   about:['intro'], links:['instagram','kakaoChannel','email','exhibitionForm']
@@ -29,8 +30,10 @@ const groups = {
 const examples={title:'제목을 입력하세요',genre:'시, 소설, 사진 등',contest:'공모전 이름',prize:'대상, 최우수상 등',author:'익명으로 게시하려면 비워 두세요',body:'학우들에게 전할 내용을 적어 주세요.',bio:'공개에 동의한 내용만 적어 주세요.',place:'장소 또는 온라인',eligibility:'참여할 수 있는 대상',contact:'학생회 공식 연락처'};
 const urls=['instagram','kakaoChannel','exhibitionForm','form','link'];
 const dates=['start','deadline','date'];
-const plain = k=>k==='year'||k==='email'||urls.includes(k)||dates.includes(k);
-let data, session, media, dirty=false, busy=false, kind='awards', itemIndex=-1, editing=false;
+const civil=['from','to'];
+const types={academic:'학사',holiday:'공휴일'};
+const plain = k=>k==='year'||k==='email'||k==='dates'||k==='type'||civil.includes(k)||urls.includes(k)||dates.includes(k);
+let data, session, media, days, dirty=false, busy=false, kind='awards', itemIndex=-1, editing=false;
 const isList = ()=>lists.includes(kind);
 const step = ()=>pages[kind][0];
 const original = ()=>isList()?(data[kind][itemIndex]||{}):data;
@@ -50,7 +53,7 @@ function confirmMove(fn) {
   el('#leave').onclick=()=>{popup.close();fn()};
 }
 function clear(){
-  media?.dispose();media=null;dirty=false;editing=false;itemIndex=-1;note();
+  media?.dispose();media=null;days=null;dirty=false;editing=false;itemIndex=-1;note();
   page.replaceChildren();
 }
 function navigate(next,mode='default',index=-1) {
@@ -85,9 +88,11 @@ function list(){
   const norm=v=>String(v).normalize('NFC').toLowerCase().replace(/\s/g,'');
   function filter(){
     const term=norm(el('#filter').value);
-    el('#results').innerHTML=a.map((x,i)=>{
+    const rows=a.map((x,i)=>[x,i]);
+    if(kind==='academic')rows.sort(([x],[y])=>String(x.from).localeCompare(String(y.from)));
+    el('#results').innerHTML=rows.map(([x,i])=>{
       if(![x.title,x.author,x.contest].some(f=>['ko','en'].some(lang=>norm(word(f,lang)).includes(term))))return '';
-      const meta=[x.year,word(x.author),word(x.prize),x.deadline||x.date].filter(Boolean).join(' · ');
+      const meta=[x.year,word(x.author),word(x.prize),types[x.type],x.from&&x.from+(x.to?' ~ '+x.to:''),x.deadline||(x.date&&x.date+(x.dates?.length>1?' 외 '+(x.dates.length-1)+'일':''))].filter(Boolean).join(' · ');
       return `<button class="entry" data-edit="${i}"><span>${esc(word(x.title))}<small>${esc(meta)}</small></span><b>수정 ›</b></button>`;
     }).join('')||'<p class="empty">일치하는 글이 없습니다.</p>';
   }
@@ -101,11 +106,12 @@ function dateValue(v){
   return Number.isFinite(n)?new Date(n+32400000).toISOString().slice(0,16):'';
 }
 function control(k,item,lang='ko',name=k,label=fields[k]){
+  if(k==='dates')return '<div class="field" id="days"></div>';
   const isEn=lang==='en', id=esc(name+(isEn?'-en':''));
   let val=plain(k)?item[k]||'':bilingual(item[k],lang);
   const department=name.startsWith('d-');
-  const required=!isEn&&(['title','year','contest','prize','motto','intro','greeting','deadlinesTitle','storiesText','galleryText','awardsText','instagram'].includes(k)||(k==='date'&&kind==='stories')||name.startsWith('p-')||(department&&k==='body'));
-  const compact=['genre','year','contest','prize','author','place','contact','eligibility','start','deadline','date'].includes(k)||(department&&!isEn&&k!=='body');
+  const required=!isEn&&(['title','year','contest','prize','motto','intro','greeting','deadlinesTitle','storiesText','galleryText','awardsText','instagram'].includes(k)||(k==='date'&&kind==='stories')||k==='from'||name.startsWith('p-')||(department&&k==='body'));
+  const compact=['genre','year','contest','prize','author','place','contact','eligibility','start','deadline','date','from','to'].includes(k)||(department&&!isEn&&k!=='body');
   const rows=({body:department?3:7,bio:2,intro:3,greeting:2,motto:2})[k];
   let limit=({title:140,motto:80,greeting:64,deadlinesTitle:38,body:40000,bio:800,intro:1200})[k]|| (urls.includes(k)?1500:160);
   const hint=!isEn?(examples[k]||''):'';
@@ -114,6 +120,10 @@ function control(k,item,lang='ko',name=k,label=fields[k]){
   if(dates.includes(k)){
     const parts=dateValue(val).split('T');
     input=`<span class="date"><input type="date" ${opt} value="${esc(parts[0])}"><input type="time" aria-label="${label} 시각" id="${id}-time" value="${esc(parts[1])}"></span>`;
+  }else if(civil.includes(k)){
+    input=`<input type="date" ${opt} value="${esc(val)}">`;
+  }else if(k==='type'){
+    input=`<select ${opt}>${Object.entries(types).map(([v,n])=>`<option value="${v}"${v===val?' selected':''}>${n}</option>`).join('')}</select>`;
   }else if(k==='year'){
     input=`<input ${opt} type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="네 자리 연도" value="${esc(val||new Date(Date.now()+32400000).getUTCFullYear())}">`;
   }else if(rows) input=`<textarea ${opt} rows="${rows}" maxlength="${limit}" placeholder="${hint}">${esc(val)}</textarea>`;
@@ -142,7 +152,7 @@ function inputs(lang){
 function editor(index) {
   itemIndex=index;editing=true;
   const editingPost=isList()&&index>=0;
-  const hints={awards:'수상 정보와 작품을 올리면 연도·장르·수상 내역으로 찾을 수 있어요.',gallery:'학우가 공개에 동의한 작품과 작가 소개를 올려 주세요.',events:'한국 시간 기준이에요. 마감 시각을 비우면 해당 날짜의 자정 직전까지 접수해요.',stories:'행사 날짜와 사진, 현장의 이야기를 담아 주세요.',home:'슬로건은 학생회 소개에도 함께 반영돼요. 두 줄로 적으면 읽기 좋아요.',about:'학생회 소개글과 국별 소개, 네 가지 공약을 편집할 수 있어요.',links:'카카오톡 채널, 공개 이메일, 재학생 전시 신청 폼은 비워 두면 해당 항목이 홈페이지에서 숨겨져요.'};
+  const hints={awards:'수상 정보와 작품을 올리면 연도·장르·수상 내역으로 찾을 수 있어요.',gallery:'학우가 공개에 동의한 작품과 작가 소개를 올려 주세요.',events:'한국 시간 기준이에요. 마감 시각을 비우면 해당 날짜의 자정 직전까지 접수해요. 행사일은 여러 날을 고를 수 있어요.',academic:'하루 일정이면 종료일을 비워 두세요. 한 달 넘게 이어지는 일정은 달력에 시작일과 마지막 날만 표시돼요.',stories:'행사 날짜와 사진, 현장의 이야기를 담아 주세요.',home:'슬로건은 학생회 소개에도 함께 반영돼요. 두 줄로 적으면 읽기 좋아요.',about:'학생회 소개글과 국별 소개, 네 가지 공약을 편집할 수 있어요.',links:'카카오톡 채널, 공개 이메일, 재학생 전시 신청 폼은 비워 두면 해당 항목이 홈페이지에서 숨겨져요.'};
   page.innerHTML=heading(hints[kind],isList()&&data[kind].length?'<button type="button" class="secondary" id="back">목록으로</button>':'')+
     `<form id="edit" autocomplete="off" novalidate>
       <section class="sheet">
@@ -150,7 +160,7 @@ function editor(index) {
        ${inputs('ko')}
        ${kind==='links'?'':'<details class="english"><summary>영문도 입력하기 <small>비워 두면 한국어로 표시돼요.</small></summary>'+inputs('en')+'</details>'}
       </section>
-      ${isList()?'<section class="sheet"><h2>첨부 파일</h2><div id="media"></div></section>':''}
+      ${isList()&&kind!=='academic'?'<section class="sheet"><h2>첨부 파일</h2><div id="media"></div></section>':''}
       <div class="actions">
         ${editingPost?'<button type="button" class="text remove" id="remove">게시물 내리기</button>':'<span id="saveState">이 탭에서만 작성 중</span>'}
         <button class="secondary" type="button" id="preview">미리보기</button>
@@ -164,7 +174,67 @@ function editor(index) {
   form.oninput=change;
   form.onsubmit=e=>{e.preventDefault();begin(false)};
   el('#preview').onclick=()=>{if(ready(false))preview()};
-  if(isList())media=window.mountMedia(el('#media'),{item:original(),kind,onChange:change});
+  if(el('#days'))days=mountDays(el('#days'),original(),change);
+  if(el('#media'))media=window.mountMedia(el('#media'),{item:original(),kind,onChange:change});
+}
+
+// Pick any number of days for one event: single days, neighbouring days, or a whole weekday of the month.
+function mountDays(root,item,onChange){
+  const listed=(Array.isArray(item.dates)&&item.dates.length?item.dates:[item.date]).map(dateValue).filter(Boolean);
+  const chosen=new Set(listed.map(s=>s.slice(0,10)));
+  const names=[...'일월화수목금토'];
+  const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
+  const iso=(y,m,d)=>new Date(Date.UTC(y,m,d)).toISOString().slice(0,10);
+  const say=s=>Number(s.slice(5,7))+'월 '+Number(s.slice(8))+'일('+names[new Date(s).getUTCDay()]+')';
+  let shown=([...chosen].sort()[0]||today).slice(0,7), focus='';
+  root.innerHTML=`<span id="daysLabel">행사일 <small>날짜를 누르면 선택되고 다시 누르면 빠져요. 요일을 누르면 그달의 같은 요일을 한꺼번에 고를 수 있어요.</small></span>
+    <div class="days" role="group" aria-labelledby="daysLabel">
+      <div class="daysBar"><button type="button" data-move="-1" aria-label="이전 달">‹</button><b aria-live="polite"></b><button type="button" data-move="1" aria-label="다음 달">›</button></div>
+      <div class="daysGrid"></div>
+      <div class="daysPicked"><p role="status"></p><label>시작 시각 <small>선택한 날에 모두 적용돼요.</small><input type="time" id="days-time" value="${esc(listed.find(s=>s.includes('T'))?.slice(11,16)||'')}"></label></div>
+    </div>`;
+  const grid=root.querySelector('.daysGrid');
+  const inMonth=()=>{const [y,m]=shown.split('-').map(Number);return Array.from({length:new Date(Date.UTC(y,m,0)).getUTCDate()},(_,i)=>iso(y,m-1,i+1))};
+  function paint(){
+    const all=inMonth(), blank=new Date(all[0]).getUTCDay();
+    if(!all.includes(focus))focus=all.find(d=>chosen.has(d))||(all.includes(today)?today:all[0]);
+    root.querySelector('.daysBar b').textContent=Number(shown.slice(0,4))+'년 '+Number(shown.slice(5))+'월';
+    grid.innerHTML=names.map((n,i)=>{
+      const same=all.filter(d=>new Date(d).getUTCDay()===i);
+      return `<button type="button" class="week" data-week="${i}" aria-pressed="${same.every(d=>chosen.has(d))}" aria-label="이달 ${n}요일 모두">${n}</button>`;
+    }).join('')+'<span></span>'.repeat(blank)+all.map(d=>
+      `<button type="button" data-day="${d}" tabindex="${d===focus?0:-1}" aria-pressed="${chosen.has(d)}" aria-label="${say(d)}"${d===today?' aria-current="date"':''}>${Number(d.slice(8))}</button>`).join('');
+    const list=[...chosen].sort();
+    root.querySelector('.daysPicked p').innerHTML=list.length?'<b>'+list.length+'일 선택</b> '+list.map(d=>
+      `<button type="button" class="chip" data-drop="${d}" aria-label="${say(d)} 빼기">${(d.slice(0,4)!==list[0].slice(0,4)?d.slice(0,4)+'년 ':'')+say(d)} ×</button>`).join(''):'선택한 날이 없어요.';
+  }
+  const toMonth=(n)=>{const [y,m]=shown.split('-').map(Number);shown=iso(y,m-1+n,1).slice(0,7);paint()};
+  root.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    if(b.dataset.move){toMonth(Number(b.dataset.move));return}
+    if(b.dataset.week){
+      const same=inMonth().filter(d=>new Date(d).getUTCDay()===Number(b.dataset.week)), full=same.every(d=>chosen.has(d));
+      same.forEach(d=>full?chosen.delete(d):chosen.add(d));
+      paint();grid.querySelector('[data-week="'+b.dataset.week+'"]').focus();
+    }else if(b.dataset.drop){
+      chosen.delete(b.dataset.drop);paint();(root.querySelector('.chip')||grid.querySelector('[tabindex="0"]')).focus();
+    }else{
+      focus=b.dataset.day;
+      if(!chosen.delete(focus))chosen.add(focus);
+      paint();grid.querySelector('[tabindex="0"]').focus();
+    }
+    onChange();
+  };
+  grid.onkeydown=e=>{
+    const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key], from=e.target.dataset.day;
+    if(!step||!from)return;
+    e.preventDefault();
+    focus=new Date(Date.parse(from)+step*86400000).toISOString().slice(0,10);
+    shown=focus.slice(0,7);paint();grid.querySelector('[tabindex="0"]').focus();
+  };
+  paint();
+  return {read(){const time=readField('days-time');return [...chosen].sort().map(d=>time?d+'T'+time+'+09:00':d)}};
 }
 
 function readField(id){return el('#'+id).value.trim()}
@@ -172,7 +242,11 @@ function readPair(id){return {ko:readField(id),en:readField(id+'-en')}}
 function draft(){
   const patch={};
   for(const key of groups[kind]){
-    if(dates.includes(key)){
+    if(key==='dates'){
+      // Keep the first day in date as well, so older copies of the page can still read the event.
+      patch.dates=days.read();
+      patch.date=patch.dates[0]||'';
+    }else if(dates.includes(key)){
       const d=readField(key),t=readField(key+'-time');
       patch[key]=d&&t ? d+'T'+t+'+09:00' : d;
     }else patch[key]=plain(key)?readField(key):readPair(key);
@@ -223,11 +297,13 @@ function ready(validate=true){
     return invalid(el('#email'),'mailto: 없이 공개할 이메일 주소만 입력해 주세요.');
   for(const k of dates)if(el('#'+k)&&readField(k+'-time')&&!readField(k))return invalid(el('#'+k),'시각과 함께 날짜를 입력해 주세요.');
   if(kind==='events'){
-    const {patch:x}=draft(),end=x.deadline||x.date;
+    const {patch:x}=draft(),end=x.deadline||x.dates.at(-1);
+    if(!x.dates.length&&readField('days-time'))return invalid(el('#days-time'),'시각과 함께 행사일을 골라 주세요.');
     if(x.form&&!x.deadline)return invalid(el('#deadline'),'신청 링크를 표시하려면 마감일을 입력해 주세요.');
     if(x.start&&end&&(x.start.split('+')[0]>(end.includes('T')?end.split('+')[0]:end+'T23:59')))
       return invalid(el('#start'),'시작일은 마감일이나 행사일보다 늦을 수 없습니다.');
   }
+  if(kind==='academic'&&readField('to')&&readField('to')<readField('from'))return invalid(el('#to'),'종료일은 시작일보다 빠를 수 없습니다.');
   if(!dirty&&(!isList()||itemIndex>=0))return problem('변경한 내용이 없습니다.');
   return true;
 }
@@ -243,6 +319,8 @@ function preview(){
     for(const k of groups[kind]){
       if(k==='title')continue;
       if(k==='body')result.push('<p class="prose">'+text(x[k])+'</p>');
+      else if(k==='dates')result.push(line(fields[k],x.dates.map(d=>d.replace('T',' ').replace('+09:00','')).join(', ')));
+      else if(k==='type')result.push(line(fields[k],types[x[k]]));
       else if(dates.includes(k))result.push(line(fields[k],x[k].replace('T',' ').replace('+09:00','')));
       else result.push(line(fields[k],x[k]));
     }
@@ -252,7 +330,7 @@ function preview(){
     }
     if(x.pledges)for(const p of x.pledges)result.push(line(text(p.title),p.body));
     if(isList()){
-      for(const i of [{src:x.cover,alt:x.alt},...x.images]){
+      for(const i of [{src:x.cover,alt:x.alt},...(x.images||[])]){
         if(!i.src||!urlFor(i.src))continue;
         result.push('<figure><img src="'+esc(urlFor(i.src))+'" alt="'+text(i.alt)+'"><figcaption>'+text(i.caption)+'</figcaption></figure>');
       }
@@ -368,7 +446,7 @@ function begin(deleting){
       return;
     }finally{busy=false}
     popup.close();data=session.data;navigate(kind,'list');
-    const dest=kind==='links'?'gallery':kind;
+    const dest=kind==='links'?'gallery':kind==='academic'?'events':kind;
     note('GitHub에 '+(deleting?'삭제를':'변경 사항을')+' 기록했어요. 홈페이지에 반영되기까지 잠시 걸릴 수 있어요. '+ref(commit.url,'저장 기록')+' · '+ref('../#'+dest,'홈페이지 확인'));
   };
 }

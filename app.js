@@ -49,7 +49,7 @@ const globe = svg('<path d="M12 2.4C-.5 2-1.3 21 12 21.6c12.8.2 12.6-19.5 0-19.2
 const closeIcon = svg('<path d="M5 4.9Q11 12 19.2 19M19 5.3Q10.5 12.1 5 19.1"/>',24);
 const menuIcon = svg('<path d="M3 6.3Q11 5.6 21 6M3 12.1l17.7-.2M3.2 18q8.6.5 17.7-.2"/>',25);
 const names = {
-  home:['홈','Home'],events:['사업 일정','Schedule'],stories:['사업 스케치','Recaps'],
+  home:['홈','Home'],events:['사업·학사 일정','Schedule'],stories:['사업 스케치','Recaps'],
   awards:['공모전 수상작','Award winners'],gallery:['재학생 전시','Student gallery'],about:['학생회 소개','About us']
 };
 const sections = Object.keys(names).slice(1);
@@ -88,14 +88,70 @@ function fmt(s,withYear=false) {
   return new Date(d).toLocaleString(t('ko-KR','en-US'),opt);
 }
 const deadline = item => timeKST(item.deadline,true);
+// An event can take place on several days. Neighbouring days with the same start time are shown as one run.
+function eventDays(item) {
+  const runs=[];
+  const listed=Array.isArray(item.dates)&&item.dates.length?item.dates:[item.date];
+  listed.filter(s=>typeof s==='string'&&Number.isFinite(timeKST(s))).sort((a,b)=>timeKST(a)-timeKST(b)).forEach(s=>{
+    const date=dateKST(timeKST(s)), time=s.includes('T')?new Date(timeKST(s)+32400000).toISOString().slice(11,16):'', end=timeKST(s,true), last=runs.at(-1);
+    if(last && date<=last.to) return;
+    if(last && last.time===time && Date.parse(date)-Date.parse(last.to)===86400000) Object.assign(last,{to:date,end,days:last.days+1});
+    else runs.push({from:date,to:date,time,end,days:1});
+  });
+  return runs;
+}
+const nextRun = item => {const runs=eventDays(item);return runs.find(d=>d.end>=now)||runs.at(-1);};
+function runText(run,withYear=false) {
+  const year=run.from.slice(0,4);
+  const one=(s,full)=>{
+    const d=new Date(s), week=d.toLocaleDateString(t('ko-KR','en-US'),{weekday:'short',timeZone:'UTC'});
+    return d.toLocaleDateString(t('ko-KR','en-US'),{month:lang==='ko'?'numeric':'short',day:'numeric',timeZone:'UTC',...(full?{year:'numeric'}:{})})+t('(',' (')+week+')';
+  };
+  return one(run.from,withYear)+(run.to>run.from?' ~ '+one(run.to,run.to.slice(0,4)!==year):'')+(run.time?' '+run.time:'');
+}
 const state = item => {
-  const end = deadline(item) || timeKST(item.date,true);
+  const end = deadline(item) || eventDays(item).at(-1)?.end;
   if (now>end) return 'closed';
   if (now<timeKST(item.start)) return 'soon';
   return item.deadline||item.start ? 'active':'notice';
 };
 const stateLabel = s => ({active:t('진행 중','Ongoing'),soon:t('예정','Upcoming'),notice:t('공지','Notice'),closed:t('종료','Closed'),all:t('전체','All')})[s];
-const events = () => data.events.slice().sort((a,b)=>(state(a)==='closed')-(state(b)==='closed') || (deadline(a)||timeKST(a.date)||Infinity)-(deadline(b)||timeKST(b.date)||Infinity));
+// Academic dates and holidays carry no time of day, so compare them as plain Seoul dates.
+const civil = s => typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s ? s : '';
+const kindLabel = k => ({council:t('사업','Council'),academic:t('학사','Academic'),holiday:t('공휴일','Holiday')})[k];
+const span = (from,to) => (Date.parse(to)-Date.parse(from))/86400000+1;
+// Periods longer than a month would cover the calendar, so it marks only their first and last day.
+const isLong = p => span(p.from,p.to)>31;
+function periods() {
+  const list=[];
+  const date=s=>{const ms=timeKST(s);return Number.isFinite(ms)?dateKST(ms):'';};
+  data.events.forEach((e,index)=>{
+    const start=date(e.start), due=date(e.deadline), title=value(e.title);
+    const add=(from,to,what)=>list.push({kind:'council',index,title,what,from,to});
+    if(due) start&&start<due ? add(start,due,t('신청','applications')) : add(due,due,t('신청 마감','deadline'));
+    else if(start) add(start,start,t('신청 시작','applications open'));
+    eventDays(e).forEach(d=>add(d.from,d.to,''));
+  });
+  (Array.isArray(data.academic)?data.academic:[]).forEach(a=>{
+    const from=civil(a?.from), to=civil(a?.to);
+    if(from) list.push({kind:a.type==='holiday'?'holiday':'academic',title:value(a.title),what:'',from,to:to>from?to:from});
+  });
+  return list;
+}
+const planTitle = p => p.title+(p.what?' · '+p.what:'');
+function calendarEntries(list) {
+  return list.flatMap(p=>{
+    const label=planTitle(p);
+    // Narrow bars cut off the end of a long name, so drop the school year there and lead with the marker.
+    const name=p.title.replace(/^\d{4}(학년도|년) /,'');
+    const short=mark=>(mark?'['+mark+'] ':'')+name;
+    if(!isLong(p)) return [{kind:p.kind,from:p.from,to:p.to,label,short:short(p.what)}];
+    const ends=/신청|접수|제출|application/i.test(label)?'마감':'종료';
+    const point=(at,ko,en)=>({kind:p.kind,from:at,to:at,label:label+' '+t(ko,en),short:short((p.what?p.what+' ':'')+t(ko,en))});
+    return [point(p.from,'시작','starts'),point(p.to,ends,'ends')];
+  });
+}
+const events = () => data.events.slice().sort((a,b)=>(state(a)==='closed')-(state(b)==='closed') || (deadline(a)||nextRun(a)?.end||Infinity)-(deadline(b)||nextRun(b)?.end||Infinity));
 function chrome() {
   document.documentElement.lang=lang;
   document.title=(page==='home'?'':label(page)+' | ')+title();
@@ -155,7 +211,9 @@ function empty(n,head,sub='') {
 }
 function eventRow(e,home=false) {
   const s=state(e);
-  const due=deadline(e), time=fmt(e.deadline||e.date);
+  const due=deadline(e), runs=eventDays(e), run=nextRun(e);
+  const more=run?runs.reduce((n,d)=>n+d.days,0)-run.days:0;
+  const time=e.deadline?fmt(e.deadline):run?runText(run)+(more?t(' 외 '+more+'일',' +'+more+(more===1?' day':' days')):''):'';
   const days=due?Math.round((Date.parse(dateKST(due))-Date.parse(day))/86400000):null;
   const info=home ? (days===0?t('오늘 마감','Due today'):'D−'+days) : stateLabel(s);
   return `<li><button class="row" data-index="${data.events.indexOf(e)}" data-kind="events">
@@ -186,27 +244,62 @@ function head(n,h,desc='') {
   return `<div class="pageTitle"><div><a class="back" href="${hash('home')}">${arrow}${t('첫 화면','Home')}</a>
   <h1>${icon(n)}${h}</h1></div>${desc?`<p>${desc}</p>`:''}</div>`;
 }
+function planRow(p,year) {
+  const full=p.from.slice(0,4)!==year||p.to.slice(0,4)!==year;
+  const when=fmt(p.from,full)+(p.to>p.from?' ~ '+fmt(p.to,full):'');
+  const inner=`<small>${escape(when)}</small><b class="kind ${p.kind}">${kindLabel(p.kind)}</b><span>${escape(planTitle(p))}</span>`;
+  return p.kind==='council'?`<li><button class="plan" data-kind="events" data-index="${p.index}">${inner}${arrow}</button></li>`:`<li class="plan">${inner}</li>`;
+}
 function schedule() {
-  main.innerHTML=`<div class="wrap inner">${head('calendar',t('사업 일정과 공지','Schedule and notices'),t('신청 마감일과 행사일을 달력에서 확인할 수 있습니다.','Select a date to see deadlines and events.'))}
-  <div class="columns"><section id="listing">
+  main.innerHTML=`<div class="wrap inner">${head('calendar',label('events'),t('학생회 사업과 학사일정, 공휴일을 한 달력에서 확인할 수 있습니다.','Council events, academic dates and holidays in one calendar.'))}
+  <div id="dates"></div>
+  <div class="columns agenda"><section aria-labelledby="planTitle">
+   <div class="heading"><h2 id="planTitle"></h2></div>
+   <div id="plans"></div>
+  </section><section id="listing" aria-labelledby="listTitle">
+   <div class="heading"><h2 id="listTitle">${t('사업과 공지','Council events and notices')}</h2></div>
    <div class="filters" role="group" aria-label="${t('진행 상태','Status')}">${['all','active','soon','notice','closed'].map(s=>`<button data-status="${s}">${stateLabel(s)}</button>`).join('')}</div>
    <div id="events" aria-live="polite"></div>
-  </section><aside id="dates"></aside></div></div>`;
-  let selected='', status='all';
-  const dates = e=>[...new Set([e.deadline,e.date].map(s=>timeKST(s)).filter(Number.isFinite).map(dateKST))];
+  </section></div></div>`;
+  let status='all';
   const update=()=>{
     document.querySelectorAll('[data-status]').forEach(b=>b.setAttribute('aria-pressed',String(status===b.dataset.status)));
-    const items=events().filter(e=>(status==='all'||state(e)===status)&&(!selected||dates(e).includes(selected)));
-    q('#events').innerHTML=(selected?`<h2 class="selected">${fmt(selected,true)}</h2>`:'')+(items.length?`<ul>${items.map(e=>eventRow(e)).join('')}</ul>`:empty('events',selected?t('이날은 등록된 일정이 없습니다.','No events on this date.'):t('등록된 일정이나 공지가 없습니다.','No events or notices to show.'),insta(t('학생회 인스타그램','Council Instagram'))));
+    const items=events().filter(e=>status==='all'||state(e)===status);
+    q('#events').innerHTML=items.length?`<ul>${items.map(e=>eventRow(e)).join('')}</ul>`:empty('events',t('등록된 사업이나 공지가 없습니다.','No events or notices to show.'),insta(t('학생회 인스타그램','Council Instagram')));
   };
   q('.filters').onclick=ev=>{
     const b=ev.target.closest('button');
     if(b) {status=b.dataset.status; update();}
   };
-  window.mountCalendar(q('#dates'),{lang,today:day,selected,events:data.events.flatMap(e=>dates(e).map(date=>({date,label:value(e.title)}))),onSelect(date){selected=date; update();}});
+  const all=periods();
+  const order=['council','holiday','academic'];
+  function agenda({month,day:chosen}) {
+    const first=chosen||month+'-01';
+    const last=chosen||new Date(Date.UTC(+month.slice(0,4),+month.slice(5),0)).toISOString().slice(0,10);
+    const within=d=>first<=d&&d<=last;
+    const hits=all.filter(p=>p.from<=last&&p.to>=first);
+    const ongoing=hits.filter(p=>isLong(p)&&!within(p.from)&&!within(p.to));
+    // A long period that only ends in this range belongs next to its last day, not at the top.
+    const at=p=>within(p.from)?p.from:isLong(p)?p.to:first;
+    const rows=hits.filter(p=>!ongoing.includes(p)).sort((a,b)=>at(a).localeCompare(at(b))||order.indexOf(a.kind)-order.indexOf(b.kind)||a.to.localeCompare(b.to));
+    const list=ps=>`<ul>${ps.map(p=>planRow(p,month.slice(0,4))).join('')}</ul>`;
+    const name=new Intl.DateTimeFormat(t('ko-KR','en-US'),chosen?{month:'long',day:'numeric',weekday:'short',timeZone:'UTC'}:{month:'long',timeZone:'UTC'}).format(new Date(first));
+    q('#planTitle').textContent=t(name+' 일정','Schedule for '+name);
+    q('#plans').innerHTML=(rows.length?list(rows):`<p class="none">${chosen?t('이날은 등록된 일정이 없습니다.','No events on this date.'):t('이달은 등록된 일정이 없습니다.','No events this month.')}</p>`)+
+      (ongoing.length?`<h3>${t('계속 이어지는 일정','Also in progress')}</h3>${list(ongoing)}`:'');
+  }
+  window.mountCalendar(q('#dates'),{lang,today:day,entries:calendarEntries(all),onChange:agenda});
+  // The list can sit below the fold on wide screens. Bring it into view without hiding the chosen day.
+  q('#dates').addEventListener('click',ev=>{
+    if(!ev.detail || !ev.target.closest('button[data-date]')) return;
+    const chosen=q('#dates button[aria-pressed="true"][data-date]');
+    if(!chosen) return;
+    const box=q('#plans').getBoundingClientRect();
+    const move=Math.min(box.top+Math.min(box.height,240)+20-innerHeight,chosen.getBoundingClientRect().top-16);
+    if(move>0) window.scrollBy({top:move,behavior:matchMedia('(prefers-reduced-motion: no-preference)').matches?'smooth':'auto'});
+  });
   update();
 }
-
 
 function card(x,kind){
   const meta = kind==='stories'?fmt(x.date,true):[txt(x.year),txt(x.genre),txt(x.prize)].filter(Boolean).join(' · ');
@@ -287,13 +380,13 @@ function about(){
 function detail(kind,id){
   const x=data[kind][id], event=kind==='events', work=kind==='awards'||kind==='gallery';
   const pair=(name,val)=>val?`<dt>${name}</dt><dd>${val}</dd>`:'';
-  const meta=event?pair(t('대상','Eligibility'),txt(x.eligibility))+pair(t('신청 시작','Opens'),fmt(x.start,true))+pair(t('신청 마감','Deadline'),fmt(x.deadline,true))+pair(t('행사일','Event'),fmt(x.date,true))+pair(t('장소','Venue'),txt(x.place))+pair(t('문의','Contact'),txt(x.contact)):
+  const meta=event?pair(t('대상','Eligibility'),txt(x.eligibility))+pair(t('신청 시작','Opens'),fmt(x.start,true))+pair(t('신청 마감','Deadline'),fmt(x.deadline,true))+pair(t('행사일','Event'),eventDays(x).map((d,i,a)=>`<span class="day">${escape(runText(d,!i||a[i-1].to.slice(0,4)!==d.from.slice(0,4)))}</span>`).join(', '))+pair(t('장소','Venue'),txt(x.place))+pair(t('문의','Contact'),txt(x.contact)):
     work?pair(t('작가','Artist'),txt(x.author))+pair(t('작가 소개','About the artist'),txt(x.bio))+pair(t('연도','Year'),txt(x.year))+pair(t('대회','Competition'),txt(x.contest))+pair(t('장르','Genre'),txt(x.genre))+pair(t('상','Prize'),txt(x.prize)):
       pair(t('행사일','Event'),fmt(x.date,true));
   const imageList=Array.isArray(x.images)?x.images.filter(i=>safe(i?.src)):[];
   if(safe(x.cover) && !imageList.some(i=>i.src===x.cover)) imageList.unshift({src:x.cover,alt:x.alt});
   const caption=safe(value(x.captions));
-  dialog.innerHTML=`<div class="modalHead"><strong>${label(kind)}</strong><button data-close aria-label="${t('닫기','Close')}" autofocus>${closeIcon}</button></div>
+  dialog.innerHTML=`<div class="modalHead"><strong>${event?t('사업 일정','Council event'):label(kind)}</strong><button data-close aria-label="${t('닫기','Close')}" autofocus>${closeIcon}</button></div>
   <article>
     <h2 id="detail-title">${txt(x.title)}</h2>${meta?`<dl>${meta}</dl>`:''}
     ${x.body?`<p class="body">${txt(x.body)}</p>`:''}
@@ -350,7 +443,7 @@ function refresh(){
   const time=Date.now();
   if(dialog.open)return;
   if(day!==dateKST(time)){season=undefined;render(false);}
-  else if(['events','home'].includes(page)&&data.events.some(e=>[deadline(e),timeKST(e.start),timeKST(e.date,true)].some(d=>d>=now&&d<time)))render(false);
+  else if(['events','home'].includes(page)&&data.events.some(e=>[deadline(e),timeKST(e.start),...eventDays(e).map(d=>d.end)].some(d=>d>=now&&d<time)))render(false);
 }
 setInterval(refresh,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
