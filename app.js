@@ -35,7 +35,8 @@ const safe = path => {
 };
 const asset = name => 'assets/' + name;
 const img = (name,cls='',alt='') => `<img class="${cls}" src="${asset(name+'.png')}" alt="${escape(alt)}" draggable="false">`;
-const icon = (name,cls='illustration') => `<img class="${cls}" src="${asset('diary/'+name+'.svg')}" alt="" draggable="false">`;
+const art = name => asset('diary/'+name+'.svg?v=2');
+const icon = (name,cls='illustration') => `<img class="${cls}" src="${art(name)}" alt="" draggable="false">`;
 // Keep the existing department IDs in student council content.
 const departmentArt = {42:'community',18:'culture',16:'welfare',36:'books',27:'camera',70:'finance'};
 const svg = (path,size=20) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
@@ -123,10 +124,10 @@ function toggleMenu(open) {
 const seasons=['spring','summer','autumn','winter'];
 const seasonsText=[['봄','Spring'],['여름','Summer'],['가을','Autumn'],['겨울','Winter']];
 const drawings=[
- '<g stroke="#294568" stroke-width="1.4"><path fill="#f7afbf" d="M8 9C5 2 15-1 16 7c6-4 9 5 2 7 5 6-4 10-7 4-4 6-12-1-5-5-7-2-2-10 2-4Z"/><circle cx="12" cy="12" r="2.7" fill="#ffce69"/></g>',
- '<g stroke="#a05c32" stroke-width="1.6"><path d="M11 1.6l.3 2.4m7.6.2L17 6.3m5 4.3-2 .4m.2 7.5-2.3-1.7M13 22l-.2-2.3M5 20l1.7-2.4M1.6 13l2.7-.2M3.8 5l2 1.5"/><path d="M11.7 6.1c8.1-.6 8.3 11.3.8 11.8C4.2 18.4 4 6.7 11.7 6.1Z" fill="#ffce69"/><path d="M8.7 11q.5-1.6 2.2-2" stroke="#fff7df"/></g>',
- '<g stroke="#80462f" stroke-width="1.5"><path d="M5 17 2 12l5 .7L5 5l5.5 3L15 1l1.2 8 5.7-2.2-4.3 7.4 3.6 1.2Q16 21 7 18Z" fill="#f39960"/><path d="M3 22Q9 17 13 10m-4 6-.5-4m.8 4 5-1"/></g>',
- '<g stroke="#294568" stroke-width="1.4"><path d="M4 15Q4 6 13 6q6 0 7 9" fill="#9ad2eb"/><circle fill="#fff7df" cx="12.7" cy="4.5" r="2.7"/><path d="M9 14q-.1-3 1.2-5m4.9 5-.5-4"/><path d="M4 15q8-.9 16-.1 2 0 1.3 4.5-.3 1.6-2.6 1.2Q11 20 4 21q-3 .2-1.6-5Z" fill="#fff7df"/></g>'
+ '<g stroke="#536d89" stroke-width="1.4"><path fill="#ffc9d8" d="M8 9C5 2 15-1 16 7c6-4 9 5 2 7 5 6-4 10-7 4-4 6-12-1-5-5-7-2-2-10 2-4Z"/><circle cx="12" cy="12" r="2.7" fill="#ffe29e"/></g>',
+ '<g stroke="#aa7041" stroke-width="1.6"><path d="M11 1.6l.3 2.4m7.6.2L17 6.3m5 4.3-2 .4m.2 7.5-2.3-1.7M13 22l-.2-2.3M5 20l1.7-2.4M1.6 13l2.7-.2M3.8 5l2 1.5"/><path d="M11.7 6.1c8.1-.6 8.3 11.3.8 11.8C4.2 18.4 4 6.7 11.7 6.1Z" fill="#ffe29e"/><path d="M8.7 11q.5-1.6 2.2-2" stroke="#fffaec"/></g>',
+ '<g stroke="#995f48" stroke-width="1.5"><path d="M5 17 2 12l5 .7L5 5l5.5 3L15 1l1.2 8 5.7-2.2-4.3 7.4 3.6 1.2Q16 21 7 18Z" fill="#ffbd95"/><path d="M3 22Q9 17 13 10m-4 6-.5-4m.8 4 5-1"/></g>',
+ '<g stroke="#536d89" stroke-width="1.4"><path d="M4 15Q4 6 13 6q6 0 7 9" fill="#c4e3f5"/><circle fill="#fffaec" cx="12.7" cy="4.5" r="2.7"/><path d="M9 14q-.1-3 1.2-5m4.9 5-.5-4"/><path d="M4 15q8-.9 16-.1 2 0 1.3 4.5-.3 1.6-2.6 1.2Q11 20 4 21q-3 .2-1.6-5Z" fill="#fffaec"/></g>'
 ];
 function cover(){
   return `<section class="diary" aria-labelledby="motto">
@@ -138,7 +139,7 @@ function cover(){
       </div>
     </div>
     <div class="landscape">
-      <img class="scene" alt="" src="${asset('diary/'+seasons[season]+'.svg')}" fetchpriority="high">
+      <img class="scene" alt="" src="${art(seasons[season])}" fetchpriority="high">
     </div>
   </section>`;
 }
@@ -146,7 +147,7 @@ function setSeason(index) {
   season=index;
   const name=seasons[index];
   q('.landscape').dataset.season=name;
-  q('.scene').src=asset('diary/'+name+'.svg');
+  q('.scene').src=art(name);
   document.querySelectorAll('.seasons button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
 }
 function empty(n,head,sub='') {

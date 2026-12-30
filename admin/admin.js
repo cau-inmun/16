@@ -64,7 +64,7 @@ function navigate(next,mode='default',index=-1) {
 function navigation(){
   el('#nav').innerHTML=Object.entries(pages).map(([key,[title,n]])=>
     (key==='awards'?'<h2>게시물</h2>':key==='home'?'<h2>홈페이지</h2>':'')+
-    `<button type="button" data-section="${key}" ${key===kind?'aria-current="page"':''}><img width="26" height="26" src="../assets/diary/${n}.svg" alt="">${title}${lists.includes(key)?'<span>'+data[key].length+'</span>':''}</button>`
+    `<button type="button" data-section="${key}" ${key===kind?'aria-current="page"':''}><img width="26" height="26" src="../assets/diary/${n}.svg?v=2" alt="">${title}${lists.includes(key)?'<span>'+data[key].length+'</span>':''}</button>`
   ).join('');
 }
 el('#nav').onclick=e=>{
@@ -78,7 +78,7 @@ function heading(subtitle,control=''){
 function list(){
   const a=data[kind],noun=pages[kind][2];
   page.innerHTML=heading('홈페이지에 게시한 글을 선택해 수정하거나 내릴 수 있어요.',`<button class="primary" id="new">＋ ${noun} 등록</button>`)+
-   (a.length?`<div class="sheet"><label class="search"><img src="../assets/diary/search.svg" alt="" width="25"><input type="search" id="filter" placeholder="제목이나 작가명으로 찾기" aria-label="게시물 검색"></label><div id="results"></div></div>`:
+   (a.length?`<div class="sheet"><label class="search"><img src="../assets/diary/search.svg?v=2" alt="" width="25"><input type="search" id="filter" placeholder="제목이나 작가명으로 찾기" aria-label="게시물 검색"></label><div id="results"></div></div>`:
     '<p class="sheet empty">아직 게시된 글이 없습니다.</p>');
   el('#new').onclick=()=>navigate(kind,'edit');
   if(!a.length)return;
