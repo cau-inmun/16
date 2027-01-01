@@ -72,8 +72,7 @@ function footerContacts(){
   const recipient=escape(address);
   const compose='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(address);
   const gmail=openLink(compose,`${envelope}<span class="sr">${t('Gmail에서 메일 쓰기','Compose in Gmail to')} </span>${recipient}`,'contactLink');
-  const app=`<a class="contactLink" href="mailto:${recipient}">${t('메일 앱','Mail app')}<span class="sr">${t('으로 메일 쓰기',' compose to')} ${recipient}</span></a>`;
-  return insta()+kakao+gmail+app;
+  return insta()+kakao+gmail;
 }
 const openLink = (url,text,cls='button') => safe(url) ? `<a class="${cls}" href="${safe(url)}" target="_blank" rel="noopener noreferrer">${text}${external}<span class="sr">${t('새 창','New tab')}</span></a>` : '';
 const dateKST = ms => new Date(ms+32400000).toISOString().slice(0,10);
