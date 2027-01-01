@@ -181,7 +181,12 @@
       },
       "images": [],
       "pdf": "",
-      "allowDownload": false
+      "allowDownload": false,
+      "dates": [
+        "2027-02-22",
+        "2027-02-23",
+        "2027-02-24"
+      ]
     }
   ],
   "academic": [
